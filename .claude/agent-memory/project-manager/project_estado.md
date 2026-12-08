@@ -1,6 +1,6 @@
 ---
 name: project-estado
-description: Estado do agentsim-demo — vitrine de Segurança de IA; plano refeito em 2026-12-08, aguardando aprovação; formulário r2 (P6–P9) enviado
+description: Estado do agentsim-demo — vitrine de Segurança de IA; plano refeito em 2026-12-08, aprovado 2026-12-08, 25 issues publicadas, fluxo iniciado
 metadata:
   type: project
 ---
@@ -8,3 +8,5 @@ O fork é uma **vitrine pública para entrevistas em Segurança de IA** (descri�
 
 **Why:** o cliente quer mostrar AI Ops/DevSecOps/HITL/LangChain/LangGraph. A licença do original exige manter o rodapé do Felippe e o "Powered By Wabix" (R13).
 **How to apply:** respondidas P1 (demonstração local, código público) e P2–P5 (fora do MVP). Em aberto, no formulário r2 (docs/perguntas-cliente-r2-2026-12-08.pdf, enviado em 2026-12-08): P6 (nome; suposição "Seguradora Ipê"), P7 (não esperar a hitl-review-graph#19), P8 (red team no CI com modelo simulado), P9 (aprovação humana para emitir cotação e consultar a base). A visão "Plano do projeto para aprovação" está em docs/visao-projeto-2026-12-08.pdf. Nenhuma issue até o cliente aprovar; depois, publicar-tarefas e coordenar-fluxo, começando por F0.1 e M3.1. A palavra "AXA" só aparece no KnowledgeBase/STATUS.md (resolvida na M3.4). Lembrar o r2 no início de cada sessão.
+
+**Execução (2026-12-08):** cliente aprovou o plano e P6–P9 pelas suposições. Issues #1–#25 (tarefas) e #26 ([registro]). Última sincronização: 2026-12-08. Rodada 1 iniciada 2026-12-08T17:30 UTC: arquiteto chamado para a base (M3.1) e os desenhos de F0.1, F0.2 e M3.5. Remoto `wabix` sem push (proteção do Owl; não alterar); tudo só em FabioLeitao/agentsim-demo.

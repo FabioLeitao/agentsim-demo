@@ -50,8 +50,8 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 ### F0 — Fundação (MVP)
 - **F0.1** Workflow do GitHub Actions: `pytest` e `ruff` em Python 3.12, a partir do `requirements.lock` (R1, R3) — backend
 - **F0.2** Compose de testes, com variáveis falsas de provedor (R2) — backend
-- **F0.3** Proteção do `main` com o check da F0.1 (R1) — gestão
-- **F0.4** Registro da linha de base: testes, cobertura e o que exige conta real (R3) — qa
+- **F0.3** Proteção do `main` com o check da F0.1 (R1) — gestão (project-manager). Depende da F0.1
+- **F0.4** Registro da linha de base: testes, cobertura e o que exige conta real (R3) — qa. Depende da F0.2
 
 ### ~~M1 — Robustez da execução~~ — fora do escopo (cliente, 2026-12-08)
 - ~~**M1.1** Cancelamento de execução~~ — fora do escopo
@@ -63,39 +63,39 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 - ~~**M2.2** OAuth para MCP remoto~~ — fora do escopo
 
 ### M3 — Seguradora fictícia (MVP, depois da F0)
-- **M3.1** Base da arquitetura da vitrine: como LangChain e LangGraph convivem com o CrewAI atual, onde entram o gate HITL e os guardrails, e o contrato dos eventos de segurança no Watch & run (R15–R19) — gestão (arquiteto)
-- **M3.2** Gerador de dados sintéticos da seguradora (clientes, veículos, apólices, tabela de preços), reprodutível e com semente fixa (R12) — backend
-- **M3.3** Cenário da seguradora fictícia: o demo de cotação (Motor Coach) passa a usar o nome inventado, os dados da M3.2 e textos em pt-BR (R11, R14) — backend + ux
-- **M3.4** Varredura de marcas reais: remover AXA e qualquer outra marca de código, telas, dados e docs, com um teste que impede a volta (R11) — backend
-- **M3.5** Atribuição: rodapé do autor intacto, crédito do operador junto, licença e copyright conferidos por teste (R13) — ux
+- **M3.1** Base da arquitetura da vitrine: como LangChain e LangGraph convivem com o CrewAI atual, onde entram o gate HITL e os guardrails, e o contrato dos eventos de segurança no Watch & run (R15–R19) — gestão (arquiteto-senior)
+- **M3.2** Gerador de dados sintéticos da seguradora (clientes, veículos, apólices, tabela de preços), reprodutível e com semente fixa (R12) — backend. Depende da M3.1
+- **M3.3** Cenário da seguradora fictícia: o demo de cotação (Motor Coach) passa a usar o nome inventado, os dados da M3.2 e textos em pt-BR (R11, R14) — backend + ux. Depende da M3.2
+- **M3.4** Varredura de marcas reais: remover AXA e qualquer outra marca de código, telas, dados e docs, com um teste que impede a volta (R11) — backend. Depende da F0.1
+- **M3.5** Atribuição: rodapé do autor intacto, crédito do operador junto, licença e copyright conferidos por teste (R13) — ux. Depende da F0.1
 
 ### M4 — Gate HITL (MVP, depois da M3.1)
-- **M4.1** Integração do `hitl-review-graph` como dependência fixada e adaptador para as ferramentas do AgentSim (R16) — backend
-- **M4.2** Pausa antes das ações sensíveis (emitir cotação, consultar a base de clientes), com retomada após a decisão (R15) — backend
-- **M4.3** Tela de aprovação no Watch & run e no chat: o que o agente quer fazer, com quais dados, e os botões Aprovar e Rejeitar (R15) — ux
-- **M4.4** Registro auditável das decisões HITL, visível no histórico da execução (R16) — backend + ux
+- **M4.1** Integração do `hitl-review-graph` como dependência fixada e adaptador para as ferramentas do AgentSim (R16) — backend. Depende da M3.1
+- **M4.2** Pausa antes das ações sensíveis (emitir cotação, consultar a base de clientes), com retomada após a decisão (R15) — backend. Depende da M4.1, da M3.3
+- **M4.3** Tela de aprovação no Watch & run e no chat: o que o agente quer fazer, com quais dados, e os botões Aprovar e Rejeitar (R15) — ux. Depende da M4.2
+- **M4.4** Registro auditável das decisões HITL, visível no histórico da execução (R16) — backend + ux. Depende da M4.2
 
 ### M5 — Guardrails LangChain (MVP, depois da M3.1)
-- **M5.1** Escopo de ferramentas por agente: lista explícita por agente, bloqueio e registro da chamada fora do escopo (R17) — backend
-- **M5.2** Guardrails de entrada: prompt injection e jailbreak (R18) — backend
-- **M5.3** Guardrails de saída: vazamento do prompt de sistema, de segredos e de dados de clientes (R18) — backend
-- **M5.4** Bloqueio ao vivo no Watch & run e no chat, com o motivo, e o painel de ataques de exemplo para a demonstração (R19) — ux
+- **M5.1** Escopo de ferramentas por agente: lista explícita por agente, bloqueio e registro da chamada fora do escopo (R17) — backend. Depende da M3.1
+- **M5.2** Guardrails de entrada: prompt injection e jailbreak (R18) — backend. Depende da M5.1
+- **M5.3** Guardrails de saída: vazamento do prompt de sistema, de segredos e de dados de clientes (R18) — backend. Depende da M5.1
+- **M5.4** Bloqueio ao vivo no Watch & run e no chat, com o motivo, e o painel de ataques de exemplo para a demonstração (R19) — ux. Depende da M5.2, da M5.3
 
 ### M6 — Security Gate no CI (MVP, depois da F0 e da M5)
-- **M6.1** SAST, varredura de dependências e de segredos no workflow, reprovando com achado alto (R20) — backend
-- **M6.2** Bateria de red teaming de IA reprodutível, rodando no CI contra os guardrails da M5 (R21) — qa
-- **M6.3** Security Gate como check obrigatório do `main` (R22) — gestão
+- **M6.1** SAST, varredura de dependências e de segredos no workflow, reprovando com achado alto (R20) — backend. Depende da F0.1
+- **M6.2** Bateria de red teaming de IA reprodutível, rodando no CI contra os guardrails da M5 (R21) — qa. Depende da M5.2, da M5.3
+- **M6.3** Security Gate como check obrigatório do `main` (R22) — gestão (project-manager). Depende da M6.1, da M6.2, da F0.3
 
 ### L1 — Lançamento do MVP (depois de M3 a M6)
-- **L1.1** README em inglês e em pt-BR: o que a vitrine mostra, como rodar localmente, a atribuição ao autor original (R13, R14) — gestão
-- **L1.2** Roteiro da demonstração (cotação aprovada, cotação rejeitada, ataque bloqueado, Security Gate reprovando um PR) e as capturas (R11–R22) — qa
+- **L1.1** README em inglês e em pt-BR: o que a vitrine mostra, como rodar localmente, a atribuição ao autor original (R13, R14) — gestão (documentador-senior). Depende da M3.5
+- **L1.2** Roteiro da demonstração (cotação aprovada, cotação rejeitada, ataque bloqueado, Security Gate reprovando um PR) e as capturas (R11–R22) — qa. Depende da M4.4, da M5.4, da M6.3
 
 ### M7 — Time do PA no Watch & run (depois do MVP)
-- **M7.1** Modelo de eventos do fluxo do PA (passagens e gates) para o Watch & run (R23) — backend
-- **M7.2** Visualização do time do PA no escritório animado e no Watch & run, com os gates à vista (R23) — ux
+- **M7.1** Modelo de eventos do fluxo do PA (passagens e gates) para o Watch & run (R23) — backend. Depende da L1.2
+- **M7.2** Visualização do time do PA no escritório animado e no Watch & run, com os gates à vista (R23) — ux. Depende da M7.1
 
 ### M8 — DevSecOps visível (depois do MVP)
-- **M8.1** Relatórios do Security Gate publicados como artefatos e acessíveis na vitrine (R24) — backend + ux
+- **M8.1** Relatórios do Security Gate publicados como artefatos e acessíveis na vitrine (R24) — backend + ux. Depende da M6.3, da L1.2
 
 ## Testes
 

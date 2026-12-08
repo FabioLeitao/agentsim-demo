@@ -1,1 +1,1 @@
-- [Estado do projeto](project_estado.md) — vitrine Seg. IA; plano refeito 2026-12-08 aguardando aprovação; formulário r2 (P6–P9) enviado
+- [Estado do projeto](project_estado.md) — vitrine Seg. IA; plano refeito 2026-12-08 aguardando aprovação; aprovado; issues #1–#26; rodada 1 em andamento
