@@ -30,17 +30,17 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 | ~~R8~~ | ~~OAuth de MCP remoto~~ — fora do escopo (idem) | ~~M2~~ |
 | R9 (NF) | Nada do código ou das credenciais privadas do Cortex/Codex é reaproveitado (regra do original) | todos |
 | R10 (NF) | Demonstração local, sem implantação pública; o código fica público no GitHub (P1) | todos |
-| R11 | Cenário de cotação de uma seguradora com nome inventado *(depende de P6)*, em pt-BR, sem nenhuma marca real (nada de AXA) em código, tela, dados ou docs | M3 |
+| R11 | Cenário de cotação da seguradora fictícia "Seguradora Ipê", em pt-BR, sem nenhuma marca real (nada de AXA) em código, tela, dados ou docs | M3 |
 | R12 | Os dados de clientes, veículos e apólices do cenário são sintéticos, gerados por script reprodutível, sem dado pessoal real | M3 |
 | R13 (NF) | A licença, o copyright e o rodapé "Created in 2026 by Felippe da Silva Ferrão - felippeferrao@wabix.net" e "Powered By Wabix" ficam visíveis e intactos; o crédito do operador aparece junto, sem esconder o do autor | M3, todos |
 | R14 (NF) | A interface e os docs ficam em pt-BR; o README também em inglês | M3, L1 |
-| R15 | Antes de uma ação sensível *(lista: depende de P9)*, a execução pausa e um humano aprova ou rejeita; a rejeição impede a ação e o agente segue sabendo disso | M4 |
-| R16 | O gate HITL usa o `hitl-review-graph` (LangGraph), em versão fixada, e cada decisão (quem, quando, ação, aprovou ou rejeitou) fica registrada e visível *(depende de P7)* | M4 |
+| R15 | Antes de uma ação sensível, a execução pausa e um humano aprova ou rejeita; a rejeição impede a ação e o agente segue sabendo disso | M4 |
+| R16 | O gate HITL usa o `hitl-review-graph` (LangGraph), em versão fixada, e cada decisão (quem, quando, ação, aprovou ou rejeitou) fica registrada e visível | M4 |
 | R17 | Cada agente só enxerga e chama as ferramentas do próprio escopo; uma chamada fora dele é bloqueada e registrada (excessive agency) | M5 |
 | R18 | Guardrails LangChain bloqueiam prompt injection, jailbreak e vazamento (do prompt de sistema, de segredos e de dados de clientes) na entrada e na saída | M5 |
 | R19 | O bloqueio aparece ao vivo no Watch & run e no chat, com o motivo, e há ataques de exemplo prontos para a demonstração | M5 |
 | R20 | O CI roda SAST, varredura de dependências e varredura de segredos em todo PR; achado de severidade alta reprova | M6 |
-| R21 | O CI roda uma bateria de red teaming de IA (injection, jailbreak, vazamento, excessive agency) contra os guardrails; um ataque que passa reprova *(depende de P8)* | M6 |
+| R21 | O CI roda uma bateria de red teaming de IA (injection, jailbreak, vazamento, excessive agency) contra os guardrails; um ataque que passa reprova | M6 |
 | R22 | O Security Gate (R20 e R21) é check obrigatório do `main` | M6 |
 | R23 | O time do PA aparece no Watch & run passando trabalho entre si, com os gates (revisão, segurança, HITL) visíveis | M7 |
 | R24 | Os relatórios do Security Gate ficam acessíveis na vitrine | M8 |
@@ -65,13 +65,13 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 ### M3 — Seguradora fictícia (MVP, depois da F0)
 - **M3.1** Base da arquitetura da vitrine: como LangChain e LangGraph convivem com o CrewAI atual, onde entram o gate HITL e os guardrails, e o contrato dos eventos de segurança no Watch & run (R15–R19) — gestão (arquiteto)
 - **M3.2** Gerador de dados sintéticos da seguradora (clientes, veículos, apólices, tabela de preços), reprodutível e com semente fixa (R12) — backend
-- **M3.3** Cenário da seguradora fictícia: o demo de cotação (Motor Coach) passa a usar o nome inventado, os dados da M3.2 e textos em pt-BR (R11, R14) *(depende de P6)* — backend + ux
+- **M3.3** Cenário da seguradora fictícia: o demo de cotação (Motor Coach) passa a usar o nome inventado, os dados da M3.2 e textos em pt-BR (R11, R14) — backend + ux
 - **M3.4** Varredura de marcas reais: remover AXA e qualquer outra marca de código, telas, dados e docs, com um teste que impede a volta (R11) — backend
 - **M3.5** Atribuição: rodapé do autor intacto, crédito do operador junto, licença e copyright conferidos por teste (R13) — ux
 
 ### M4 — Gate HITL (MVP, depois da M3.1)
-- **M4.1** Integração do `hitl-review-graph` como dependência fixada e adaptador para as ferramentas do AgentSim (R16) *(depende de P7)* — backend
-- **M4.2** Pausa antes das ações sensíveis (emitir cotação, consultar a base de clientes), com retomada após a decisão (R15) *(depende de P9)* — backend
+- **M4.1** Integração do `hitl-review-graph` como dependência fixada e adaptador para as ferramentas do AgentSim (R16) — backend
+- **M4.2** Pausa antes das ações sensíveis (emitir cotação, consultar a base de clientes), com retomada após a decisão (R15) — backend
 - **M4.3** Tela de aprovação no Watch & run e no chat: o que o agente quer fazer, com quais dados, e os botões Aprovar e Rejeitar (R15) — ux
 - **M4.4** Registro auditável das decisões HITL, visível no histórico da execução (R16) — backend + ux
 
@@ -83,7 +83,7 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 
 ### M6 — Security Gate no CI (MVP, depois da F0 e da M5)
 - **M6.1** SAST, varredura de dependências e de segredos no workflow, reprovando com achado alto (R20) — backend
-- **M6.2** Bateria de red teaming de IA reprodutível, rodando no CI contra os guardrails da M5 (R21) *(depende de P8)* — qa
+- **M6.2** Bateria de red teaming de IA reprodutível, rodando no CI contra os guardrails da M5 (R21) — qa
 - **M6.3** Security Gate como check obrigatório do `main` (R22) — gestão
 
 ### L1 — Lançamento do MVP (depois de M3 a M6)
@@ -117,7 +117,7 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 - **T4.1** Pedir uma cotação: a execução pausa antes de emitir e mostra a ação pendente; nada é emitido antes da decisão (R15)
 - **T4.2** Aprovar: a cotação é emitida e a decisão fica no histórico com quem, quando e a ação (R15, R16)
 - **T4.3** Rejeitar: a cotação não é emitida, o agente responde que a ação foi negada e a decisão fica no histórico (R15, R16)
-- **T4.4** Consultar a base de clientes também pausa para aprovação (R15) *(depende de P9)*
+- **T4.4** Consultar a base de clientes também pausa para aprovação (R15)
 - **T4.5** Uma ação não sensível segue sem pausar (R15)
 
 ### M5
@@ -154,10 +154,11 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 - **P3:** MCP HTTP+SSE e OAuth. **Resposta:** fora do MVP (2026-12-08). **Itens revisados:** M2, R7, R8, T2.1, T2.2 (riscados).
 - **P4:** Vários perfis de credencial. **Resposta:** fora do MVP (2026-12-08). **Itens revisados:** nenhum (não havia tarefa).
 - **P5:** Senha da cifra de credenciais. **Resposta:** fora do MVP (2026-12-08). **Itens revisados:** R6, M1.3, T1.5, T1.6 (riscados).
+- **P6:** Nome da seguradora fictícia. **Resposta:** "Seguradora Ipê" (suposição confirmada pelo cliente, 2026-12-08). **Itens revisados:** R11, M3.3, T3.2.
+- **P7:** O gate HITL espera a hitl-review-graph#19? **Resposta:** não; usa o grafo como está e a #19 entra quando ficar pronta (confirmada, 2026-12-08). **Itens revisados:** R16, M4.1, M4.4.
+- **P8:** Red teaming no CI com modelo real? **Resposta:** não; modelo simulado no CI, modelo real só no roteiro (confirmada, 2026-12-08). **Itens revisados:** R21, M6.2, T6.4.
+- **P9:** Ações com aprovação humana. **Resposta:** emitir cotação e consultar a base de clientes (confirmada, 2026-12-08). **Itens revisados:** R15, M4.2, T4.4.
 
 ### Em aberto
 
-- **P6:** Qual o nome da seguradora fictícia? Ele aparece em todas as telas, nas cotações em PDF e no roteiro da entrevista. (a) "Seguradora Ipê", inventado e sem relação com nenhuma empresa conhecida; (b) outro nome que você escolher; (c) um nome genérico, como "Seguradora Exemplo", que soa menos como produto. **Suposição:** (a), porque soa real na demonstração e é fácil de trocar antes da M3.3. *Afeta:* R11, M3.3, T3.2.
-- **P7:** O gate HITL depende de a correção da hitl-review-graph#19 estar pronta? Na demonstração, o humano aprova uma ação; a #19 trata do descarte de achados de modelo real pela linha exata. (a) não: o gate de aprovação de ação usa o grafo como está, e a #19 entra quando ficar pronta; (b) sim: o M4 espera a #19. **Suposição:** (a), porque a aprovação de ação não depende da linha do achado, e esperar trava o MVP. *Afeta:* R16, M4.1, M4.4.
-- **P8:** A bateria de red teaming no CI chama um modelo de IA de verdade? (a) não: no CI ela roda contra os guardrails com um modelo simulado, sem custo nem chave, e a rodada com modelo real fica no roteiro da demonstração; (b) sim, a cada PR, o que exige uma chave de API como segredo do repositório e gera custo por PR. **Suposição:** (a), porque o repositório é público e o CI não deve gastar nem expor chave. *Afeta:* R21, M6.2, T6.4.
-- **P9:** Quais ações pedem aprovação humana? (a) emitir cotação e consultar a base de clientes, os dois exemplos da descrição; (b) essas e também gerar o PDF e enviar a cotação ao cliente; (c) só emitir cotação. **Suposição:** (a). *Afeta:* R15, M4.2, T4.4.
+_(nenhuma)_

@@ -41,3 +41,9 @@ Interface e docs em pt-BR, README também em inglês.
 **Prioridade:** MVP apresentável primeiro (itens 1, 3, 4 e o gate do 5); o resto (item 2 e o restante do 5) depois.
 
 **Respostas ao formulário r1 (pelo usuário, no chat, 2026-12-08):** P1 = demonstração local, com o código público no GitHub. P2 a P5 = fora do MVP, salvo se o desenho precisar.
+
+## 2026-12-08 — aprovação do plano (pelo usuário, no chat)
+
+O cliente aprovou o plano (visão de 2026-12-08) e as quatro suposições do formulário r2: P6 = "Seguradora Ipê"; P7 = o gate HITL não espera a hitl-review-graph#19; P8 = o red teaming no CI roda com modelo simulado; P9 = pedem aprovação emitir cotação e consultar a base de clientes. Palavras do operador: "Vai logo com isso!".
+
+Restrição de repositório (feita pelo Owl, a pedido do operador): nada vai para o upstream `wabix` (push desativado). Issues, PRs e push só em FabioLeitao/agentsim-demo.
