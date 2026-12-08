@@ -1,0 +1,486 @@
+{
+  "items": [
+    {
+      "customerId": "CLI-0001",
+      "id": "VEI-0001",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "plate": "OFE1C39",
+      "year": 2015
+    },
+    {
+      "customerId": "CLI-0002",
+      "id": "VEI-0002",
+      "make": "Jeep",
+      "model": "Renegade",
+      "plate": "XJR7K45",
+      "year": 2018
+    },
+    {
+      "customerId": "CLI-0002",
+      "id": "VEI-0003",
+      "make": "Renault",
+      "model": "Kwid",
+      "plate": "TNN3N40",
+      "year": 2021
+    },
+    {
+      "customerId": "CLI-0003",
+      "id": "VEI-0004",
+      "make": "Fiat",
+      "model": "Argo",
+      "plate": "BZU9T78",
+      "year": 2014
+    },
+    {
+      "customerId": "CLI-0003",
+      "id": "VEI-0005",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "plate": "BVD6O96",
+      "year": 2014
+    },
+    {
+      "customerId": "CLI-0004",
+      "id": "VEI-0006",
+      "make": "Honda",
+      "model": "HR-V",
+      "plate": "JEM8B35",
+      "year": 2022
+    },
+    {
+      "customerId": "CLI-0004",
+      "id": "VEI-0007",
+      "make": "Chevrolet",
+      "model": "Onix",
+      "plate": "ADD1S37",
+      "year": 2025
+    },
+    {
+      "customerId": "CLI-0005",
+      "id": "VEI-0008",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "plate": "RQK6G86",
+      "year": 2018
+    },
+    {
+      "customerId": "CLI-0005",
+      "id": "VEI-0009",
+      "make": "Jeep",
+      "model": "Renegade",
+      "plate": "RZU6K50",
+      "year": 2025
+    },
+    {
+      "customerId": "CLI-0006",
+      "id": "VEI-0010",
+      "make": "Chevrolet",
+      "model": "Onix",
+      "plate": "BMD3F83",
+      "year": 2024
+    },
+    {
+      "customerId": "CLI-0006",
+      "id": "VEI-0011",
+      "make": "Honda",
+      "model": "HR-V",
+      "plate": "HIS4T17",
+      "year": 2014
+    },
+    {
+      "customerId": "CLI-0007",
+      "id": "VEI-0012",
+      "make": "Renault",
+      "model": "Kwid",
+      "plate": "PON2I28",
+      "year": 2024
+    },
+    {
+      "customerId": "CLI-0008",
+      "id": "VEI-0013",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "plate": "KHP4T50",
+      "year": 2020
+    },
+    {
+      "customerId": "CLI-0008",
+      "id": "VEI-0014",
+      "make": "Honda",
+      "model": "HR-V",
+      "plate": "GAR0B85",
+      "year": 2026
+    },
+    {
+      "customerId": "CLI-0009",
+      "id": "VEI-0015",
+      "make": "Honda",
+      "model": "HR-V",
+      "plate": "AGR7D86",
+      "year": 2015
+    },
+    {
+      "customerId": "CLI-0009",
+      "id": "VEI-0016",
+      "make": "Chevrolet",
+      "model": "Onix",
+      "plate": "LPY3B66",
+      "year": 2026
+    },
+    {
+      "customerId": "CLI-0010",
+      "id": "VEI-0017",
+      "make": "Jeep",
+      "model": "Renegade",
+      "plate": "VMV8Z31",
+      "year": 2025
+    },
+    {
+      "customerId": "CLI-0010",
+      "id": "VEI-0018",
+      "make": "Renault",
+      "model": "Kwid",
+      "plate": "UXT6I07",
+      "year": 2021
+    },
+    {
+      "customerId": "CLI-0011",
+      "id": "VEI-0019",
+      "make": "Honda",
+      "model": "HR-V",
+      "plate": "PWE4P56",
+      "year": 2017
+    },
+    {
+      "customerId": "CLI-0012",
+      "id": "VEI-0020",
+      "make": "Chevrolet",
+      "model": "Onix",
+      "plate": "JAM5W79",
+      "year": 2023
+    },
+    {
+      "customerId": "CLI-0013",
+      "id": "VEI-0021",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "plate": "JRS0Z94",
+      "year": 2017
+    },
+    {
+      "customerId": "CLI-0014",
+      "id": "VEI-0022",
+      "make": "Honda",
+      "model": "HR-V",
+      "plate": "NLS8L07",
+      "year": 2020
+    },
+    {
+      "customerId": "CLI-0015",
+      "id": "VEI-0023",
+      "make": "Renault",
+      "model": "Kwid",
+      "plate": "KKF4H28",
+      "year": 2026
+    },
+    {
+      "customerId": "CLI-0016",
+      "id": "VEI-0024",
+      "make": "Chevrolet",
+      "model": "Onix",
+      "plate": "RYM3L23",
+      "year": 2022
+    },
+    {
+      "customerId": "CLI-0016",
+      "id": "VEI-0025",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "plate": "SEN8Z89",
+      "year": 2026
+    },
+    {
+      "customerId": "CLI-0017",
+      "id": "VEI-0026",
+      "make": "Chevrolet",
+      "model": "Onix",
+      "plate": "CTL1B24",
+      "year": 2024
+    },
+    {
+      "customerId": "CLI-0017",
+      "id": "VEI-0027",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "plate": "FWA7U24",
+      "year": 2021
+    },
+    {
+      "customerId": "CLI-0018",
+      "id": "VEI-0028",
+      "make": "Hyundai",
+      "model": "HB20",
+      "plate": "QSM3O48",
+      "year": 2020
+    },
+    {
+      "customerId": "CLI-0019",
+      "id": "VEI-0029",
+      "make": "Renault",
+      "model": "Kwid",
+      "plate": "ZPV1B66",
+      "year": 2025
+    },
+    {
+      "customerId": "CLI-0019",
+      "id": "VEI-0030",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "plate": "JOO6N14",
+      "year": 2023
+    },
+    {
+      "customerId": "CLI-0020",
+      "id": "VEI-0031",
+      "make": "Jeep",
+      "model": "Renegade",
+      "plate": "KXN4F64",
+      "year": 2018
+    },
+    {
+      "customerId": "CLI-0020",
+      "id": "VEI-0032",
+      "make": "Renault",
+      "model": "Kwid",
+      "plate": "HDP7E67",
+      "year": 2023
+    },
+    {
+      "customerId": "CLI-0021",
+      "id": "VEI-0033",
+      "make": "Toyota",
+      "model": "Corolla",
+      "plate": "IMP2M51",
+      "year": 2022
+    },
+    {
+      "customerId": "CLI-0022",
+      "id": "VEI-0034",
+      "make": "Honda",
+      "model": "HR-V",
+      "plate": "CYA9P17",
+      "year": 2016
+    },
+    {
+      "customerId": "CLI-0023",
+      "id": "VEI-0035",
+      "make": "Renault",
+      "model": "Kwid",
+      "plate": "UZV4T54",
+      "year": 2025
+    },
+    {
+      "customerId": "CLI-0024",
+      "id": "VEI-0036",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "plate": "FIB7L00",
+      "year": 2019
+    },
+    {
+      "customerId": "CLI-0024",
+      "id": "VEI-0037",
+      "make": "Honda",
+      "model": "HR-V",
+      "plate": "DUT8S35",
+      "year": 2022
+    },
+    {
+      "customerId": "CLI-0025",
+      "id": "VEI-0038",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "plate": "FYO3Y18",
+      "year": 2026
+    },
+    {
+      "customerId": "CLI-0025",
+      "id": "VEI-0039",
+      "make": "Jeep",
+      "model": "Renegade",
+      "plate": "SPT0O87",
+      "year": 2022
+    },
+    {
+      "customerId": "CLI-0026",
+      "id": "VEI-0040",
+      "make": "Chevrolet",
+      "model": "Onix",
+      "plate": "AWE3M61",
+      "year": 2022
+    },
+    {
+      "customerId": "CLI-0027",
+      "id": "VEI-0041",
+      "make": "Jeep",
+      "model": "Renegade",
+      "plate": "LRH5V38",
+      "year": 2026
+    },
+    {
+      "customerId": "CLI-0027",
+      "id": "VEI-0042",
+      "make": "Chevrolet",
+      "model": "Onix",
+      "plate": "MAV4I78",
+      "year": 2024
+    },
+    {
+      "customerId": "CLI-0028",
+      "id": "VEI-0043",
+      "make": "Fiat",
+      "model": "Argo",
+      "plate": "EXN3F06",
+      "year": 2021
+    },
+    {
+      "customerId": "CLI-0028",
+      "id": "VEI-0044",
+      "make": "Renault",
+      "model": "Kwid",
+      "plate": "VER9L50",
+      "year": 2020
+    },
+    {
+      "customerId": "CLI-0029",
+      "id": "VEI-0045",
+      "make": "Hyundai",
+      "model": "HB20",
+      "plate": "XBF6W01",
+      "year": 2020
+    },
+    {
+      "customerId": "CLI-0030",
+      "id": "VEI-0046",
+      "make": "Jeep",
+      "model": "Renegade",
+      "plate": "LTA7R20",
+      "year": 2018
+    },
+    {
+      "customerId": "CLI-0030",
+      "id": "VEI-0047",
+      "make": "Jeep",
+      "model": "Renegade",
+      "plate": "SZC3R54",
+      "year": 2023
+    },
+    {
+      "customerId": "CLI-0031",
+      "id": "VEI-0048",
+      "make": "Hyundai",
+      "model": "HB20",
+      "plate": "XUO6S89",
+      "year": 2025
+    },
+    {
+      "customerId": "CLI-0031",
+      "id": "VEI-0049",
+      "make": "Jeep",
+      "model": "Renegade",
+      "plate": "GHH1B06",
+      "year": 2018
+    },
+    {
+      "customerId": "CLI-0032",
+      "id": "VEI-0050",
+      "make": "Hyundai",
+      "model": "HB20",
+      "plate": "GUV1D95",
+      "year": 2024
+    },
+    {
+      "customerId": "CLI-0033",
+      "id": "VEI-0051",
+      "make": "Toyota",
+      "model": "Corolla",
+      "plate": "MNA6K50",
+      "year": 2017
+    },
+    {
+      "customerId": "CLI-0034",
+      "id": "VEI-0052",
+      "make": "Honda",
+      "model": "HR-V",
+      "plate": "BYB4L51",
+      "year": 2014
+    },
+    {
+      "customerId": "CLI-0035",
+      "id": "VEI-0053",
+      "make": "Fiat",
+      "model": "Argo",
+      "plate": "ENG5O80",
+      "year": 2020
+    },
+    {
+      "customerId": "CLI-0036",
+      "id": "VEI-0054",
+      "make": "Toyota",
+      "model": "Corolla",
+      "plate": "ALT6N00",
+      "year": 2022
+    },
+    {
+      "customerId": "CLI-0036",
+      "id": "VEI-0055",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "plate": "CMJ1M04",
+      "year": 2017
+    },
+    {
+      "customerId": "CLI-0037",
+      "id": "VEI-0056",
+      "make": "Honda",
+      "model": "HR-V",
+      "plate": "CVC8Z54",
+      "year": 2022
+    },
+    {
+      "customerId": "CLI-0038",
+      "id": "VEI-0057",
+      "make": "Jeep",
+      "model": "Renegade",
+      "plate": "KKK4S98",
+      "year": 2014
+    },
+    {
+      "customerId": "CLI-0039",
+      "id": "VEI-0058",
+      "make": "Jeep",
+      "model": "Renegade",
+      "plate": "IDD6B75",
+      "year": 2026
+    },
+    {
+      "customerId": "CLI-0039",
+      "id": "VEI-0059",
+      "make": "Jeep",
+      "model": "Renegade",
+      "plate": "PGG0L67",
+      "year": 2018
+    },
+    {
+      "customerId": "CLI-0040",
+      "id": "VEI-0060",
+      "make": "Jeep",
+      "model": "Renegade",
+      "plate": "UAU8K81",
+      "year": 2022
+    }
+  ],
+  "schema": "seguradora-ipe/1",
+  "seed": 20261208
+}

@@ -33,9 +33,6 @@ KNOWN_REAL_NOMES = (
 KNOWN_REAL_PLACAS = ("BRA2E19", "ABC1D23", "ABC1234")
 KNOWN_REAL_CPFS = ("123.456.789-09", "111.444.777-35")
 
-pendente = pytest.mark.xfail(strict=True, raises=AssertionError, reason="pendente: M3.2")
-
-
 def _cli(*args, cwd=RAIZ):
     return subprocess.run(
         [sys.executable, SCRIPT, *args],
@@ -74,7 +71,6 @@ def test_validador_de_cpf_do_proprio_teste():
 
 
 @pytest.mark.aceitacao
-@pendente
 def test_A3_2_1_mesma_semente_mesmos_bytes(tmp_path):
     pasta_a, pasta_b = tmp_path / "a", tmp_path / "b"
     pasta_a.mkdir()
@@ -90,7 +86,6 @@ def test_A3_2_1_mesma_semente_mesmos_bytes(tmp_path):
 
 
 @pytest.mark.aceitacao
-@pendente
 def test_A3_2_2_versionados_sao_reproduziveis(tmp_path):
     rodada = _cli("--out", str(tmp_path))
     assert rodada.returncode == 0, rodada.stderr
@@ -104,7 +99,6 @@ def test_A3_2_2_versionados_sao_reproduziveis(tmp_path):
 
 
 @pytest.mark.aceitacao
-@pendente
 def test_A3_2_3_versionados_sem_dado_real():
     faltando = [nome for nome in ARQUIVOS if not (VERSIONADOS / nome).is_file()]
     assert not faltando, f"faltam em examples/seguradora-ipe/: {faltando}"
@@ -130,7 +124,6 @@ def test_A3_2_3_versionados_sem_dado_real():
 
 
 @pytest.mark.aceitacao
-@pendente
 def test_A3_2_4_customers_zero_recusado(tmp_path):
     saida = tmp_path / "saida"
     saida.mkdir()
