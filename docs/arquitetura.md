@@ -233,7 +233,7 @@ Os testes existentes (estilo `unittest`) ficam como estão; testes novos podem s
 - **Aleatoriedade:** `random.Random(semente)` explícito; nunca o `random` global no código novo.
 - **Rede:** nenhuma chamada real. O contêiner de testes roda com `network_mode: none`; servidores de fixture escutam em `127.0.0.1` dentro do próprio contêiner.
 - **Banco:** um arquivo SQLite temporário por teste; o checkpoint do gate também.
-- **Ordem:** os testes não dependem da ordem; o `pytest-randomly` passa a valer na F0.7, que primeiro roda a suíte com algumas sementes e corrige o que depender da ordem (a F0.4 só registra a linha de base). A semente sai no cabeçalho e reproduz com `--randomly-seed=<n>`.
+- **Ordem:** os testes não dependem da ordem; o `pytest-randomly` passa a valer na F0.7, que primeiro roda a suíte com algumas sementes e corrige o que depender da ordem (a F0.4 só registra a linha de base). A semente sai no cabeçalho e reproduz com `--randomly-seed=<n>`; `-p no:randomly` desliga o plugin (os dois conferidos no contêiner de testes em 2026-12-08, com `pytest-randomly` 3.x).
 - **Guardrails:** sem modelo (ADR-017); o corpus versionado é a entrada dos testes.
 
 ### 7.4 Testes de aceitação
