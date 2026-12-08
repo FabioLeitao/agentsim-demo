@@ -7,7 +7,9 @@ services:
     network_mode: none
     working_dir: /src
     volumes: ["./:/src:ro"]
-    tmpfs: ["/tmp"]
+    # exec: o Docker Engine monta tmpfs com noexec por padrão; o D0.2-5 e o
+    # D0.2-12 executam programas falsos criados em /tmp (ADR-022).
+    tmpfs: ["/tmp:exec"]
     environment:
       AGENTSIM_TEST_CONTAINER: "1"
       OPENAI_API_KEY: sk-test-fake
@@ -19,5 +21,10 @@ services:
       RUFF_CACHE_DIR: /tmp/.ruff_cache
       CREWAI_DISABLE_TELEMETRY: "true"
       OTEL_SDK_DISABLED: "true"
+      # O litellm chama load_dotenv() no import: sem isto, o /src/.env do dev
+      # pode virar variável de ambiente (D0.2-11).
+      PYTHON_DOTENV_DISABLED: "1"
+      # Sem isto, importar o litellm tenta baixar a tabela de preços.
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
       BROWSER_PATH: /usr/bin/chromium
     command: ["python", "-m", "pytest"]
