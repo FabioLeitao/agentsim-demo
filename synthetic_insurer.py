@@ -140,11 +140,11 @@ def _customer(rng: random.Random, number: int, ref: datetime.date) -> dict:
 
 
 def _dedupe_cpfs(rng: random.Random, people: list[dict]) -> None:
-    seen: list[str] = []
+    seen: set[str] = set()
     for person in people:
         while person["cpf"] in seen:
             person["cpf"] = _cpf(rng)
-        seen.append(person["cpf"])
+        seen.add(person["cpf"])
 
 
 def _plate(rng: random.Random) -> str:
