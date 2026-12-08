@@ -1,1 +1,2 @@
-- [Pontos frágeis](pontos-frageis.md) — crewai×hitl (mcp), gate por diff sintético, msgpack LangGraph, teste grava em .local, espera × max_execution_time
+- [Pontos frágeis](pontos-frageis.md) — crewai×hitl, gate por diff sintético, msgpack, tmpfs noexec Docker×Podman, litellm load_dotenv, docs sem marcas, CPF DV inválido
+- [Desenhos corrigidos](desenhos-corrigidos.md) — F0.1 (-qq), base 7.3, M3.4, F0.2 (tmpfs, segredos, check-all): rodar antes de gravar

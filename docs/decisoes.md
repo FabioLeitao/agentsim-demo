@@ -93,10 +93,10 @@ As decisões ADR-001 a ADR-008 vêm do projeto original (WABIX AgentSim, de Feli
 
 ## ADR-013 — LangGraph e LangChain no mesmo processo do CrewAI, com o CrewAI 1.15.50
 
-- **Data:** 2026-12-08 · **Status:** proposta, aguardando o operador (atualização de uma dependência central) · **Propôs:** arquiteto-senior (M3.1)
+- **Data:** 2026-12-08 · **Status:** aceita · **Propôs:** arquiteto-senior (M3.1) · **Decidiu:** operador, em 2026-12-08 ("CrewAI 1.15.50: SIM, pode atualizar, passando pelos testes"; evento `coordenacao` do project-manager na issue #30)
 - **Contexto:** sondagem de 2026-12-08: o `hitl-review-graph` v0.1.0 exige `mcp>=1.30`, e o `crewai==1.15.28` fixa `mcp~=1.28.1`; os dois não instalam juntos. O `crewai==1.15.50` aceita `mcp>=1.30,<2`, resolve com `langgraph 1.2.25` e `langchain-core 1.9.2`, e a suíte atual dá o mesmo resultado nas duas versões (77 de 78; a falha é da sondagem com o código só leitura). A sondagem incluiu `langchain>=1,<2`, que a decisão exclui.
-- **Decisão proposta:** atualizar o `crewai` para 1.15.50 e fixar o `hitl-review-graph` pelo commit `a7b57771d2a23c68588b25c9e20ebc6c60f60aa8` (URL do arquivo do commit, sem `git` na imagem). Tudo no mesmo processo. Descartada a alternativa de um serviço separado para o gate.
-- **Consequências:** 162 linhas do `requirements.lock` mudam. O `crewai` 1.15.50 com provedor real ainda não foi exercitado (vai para o roteiro da L1.2). Detalhes em `docs/arquitetura.md`, seção 3.2.
+- **Decisão:** atualizar o `crewai` para 1.15.50 e fixar o `hitl-review-graph` pelo commit `a7b57771d2a23c68588b25c9e20ebc6c60f60aa8` (URL do arquivo do commit, sem `git` na imagem). Tudo no mesmo processo. Descartada a alternativa de um serviço separado para o gate.
+- **Consequências:** duas tarefas, nesta ordem: a F0.8 troca só o CrewAI e regenera os locks (a suíte inteira tem de passar igual, condição do operador); a M4.1 acrescenta a linha do `hitl-review-graph` e o adaptador. Resolução de 2026-12-08 a partir do lock do `main`: só o CrewAI muda 178 linhas do lock (`mcp` 1.28.1 → 1.30.0 e `litellm` 1.106.0 → 1.105.3); com o `hitl-review-graph`, 294. O `crewai` 1.15.50 com provedor real ainda não foi exercitado (vai para o roteiro da L1.2). Detalhes em `docs/arquitetura.md`, seção 3.2, e em `docs/desenho/F0.8.md`.
 
 ## ADR-014 — Pacote `security/` com fronteiras fixas
 
@@ -130,3 +130,42 @@ As decisões ADR-001 a ADR-008 vêm do projeto original (WABIX AgentSim, de Feli
 - **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (M3.1)
 - **Decisão:** `gh pr merge --merge`, nunca squash nem rebase.
 - **Consequências:** a ordem dos commits (`test:` → `feat:`/`fix:` → `refactor:`) fica no histórico como prova do TDD.
+
+## ADR-019 — Piso do número de testes conferido pela própria suíte
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (F0.4)
+- **Contexto:** o T0.3 pede que o número de testes do `main` não caia. O CI (F0.1) só informa a contagem; uma regra no workflow ficaria fora do pre-push e da máquina do dev. Com o `-q` do `addopts`, `pytest --collect-only -q` não imprime o total.
+- **Decisão:** o piso fica em `tests/linha_de_base.json` (`testsCollected`) e é conferido por `tests/test_linha_de_base.py`, que conta os testes num subprocesso com `pytest.main` e um contador no gancho `pytest_collection_finish`, independente de como a suíte de fora foi chamada. Baixar o piso exige mudar o arquivo no PR, com o motivo. A cobertura é medida com o `coverage` (no `requirements-dev.lock`) e registrada em `docs/linha-de-base.md`, sem mínimo exigido.
+- **Consequências:** a regra vale no CI, no pre-push e na máquina, sem mudar o workflow. Cada execução da suíte coleta duas vezes (poucos segundos a mais).
+
+## ADR-020 — Dados da Seguradora Ipê: gerador determinístico e não coincidência por construção
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (M3.2)
+- **Contexto:** R12 pede dados sintéticos, reproduzíveis e sem dado pessoal real, num repositório público; três marcos (M3.3, M4.2, M5) consomem os mesmos dados.
+- **Decisão:** um módulo de biblioteca padrão, `synthetic_insurer.py`, com `render(seed)` (texto JSON canônico, um `random.Random(seed)` e datas a partir de uma data de referência fixa) e `load()` (o único leitor). Os arquivos da semente padrão ficam versionados em `examples/seguradora-ipe/`, e um teste confere que são iguais aos regerados. O CPF tem o 2º dígito verificador errado de propósito e o e-mail usa o TLD reservado `.example`: os dois não podem ser de ninguém. Nome e placa não têm garantia por construção; a guarda é a falta de ligação com dado real e uma lista de dados reais conhecidos no teste. Sem Faker e sem telefone ou endereço.
+- **Alternativas descartadas:** Faker (dependência nova, saída que muda entre versões); gerar em tempo de execução (cada consumidor saberia o formato e a semente); CPF válido (pode ser de uma pessoa real).
+- **Consequências:** um validador de CPF rejeita os do cenário; a detecção de CPF dos guardrails (M5) não pode exigir dígito verificador válido. Mudança incompatível do formato vira `seguradora-ipe/2`.
+
+## ADR-021 — Varredura de marcas reais como teste da suíte
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (M3.4)
+- **Contexto:** R11 proíbe marca real em código, tela, dados e docs, e o T3.3 pede uma busca com a lista mantida no teste. A sondagem de 2026-12-08 achou três marcas do setor e uma paleta copiada do site de uma delas; palavras comuns ("ing", "progressive", "azul", "caixa") e o base64 embutido no HTML gerado dão falso positivo numa busca ingênua.
+- **Decisão:** `tests/test_marcas_reais.py` percorre os arquivos de texto do repositório (sem depender do `git`, que não está no contêiner de testes), com a lista de regras no próprio teste: limite de palavra, siglas sensíveis à caixa, palavras comuns só na forma composta e URIs `data:` removidos antes de casar. As exceções são por arquivo, cada uma com o motivo: os documentos que enunciam a regra (briefing, plano, decisões, o desenho da M3.4), a própria lista e a aceitação do QA. A pasta `.claude` (memória, pareceres e cópias da árvore tiradas pelos agentes de revisão) fica fora do percurso inteira. Binários não são lidos; foram conferidos à mão uma vez (OCR, `strings`, conteúdo do zip e texto dos PDFs). Os parceiros da demonstração passam a ser "Corretora Aroeira" e "Corretora Jacarandá" (suposição, pergunta ao cliente), os mesmos da M3.2; a paleta passa a usar as cores do próprio AgentSim.
+- **Alternativas descartadas:** `git grep` (sem `git` no contêiner e no CI ele roda dentro do contêiner); varrer só o que o `git` versiona (perderia o caso do dev); reescrever o histórico do git (repositório público).
+- **Consequências:** os outros documentos de `docs/` não citam as marcas pelo nome. As marcas WABIX, Wabix e AgentSim nunca entram na lista (ADR-008). Marcas de veículos ficam permitidas até a resposta do cliente.
+
+## ADR-022 — Isolamento do contêiner de testes: `/tmp` com `exec`, rede só com `lo` e o que se garante sobre os segredos do dev
+
+- **Data:** 2026-12-08 · **Status:** aceita (premissa do Docker Engine a confirmar) · **Decidiu:** arquiteto-senior (revisão da F0.2, a partir da revisão do PR #33)
+- **Contexto:** a revisão do PR #33 achou três lacunas do desenho da F0.2: o Docker Engine monta o `tmpfs` com `noexec` por padrão (o Podman não), e os programas falsos dos testes do `scripts/compose.sh` não executam; um `OSError` por timeout passava como "sem rede" com a rede só filtrada; e o `./:/src:ro` deixa o `.env`, a `.local/`, a `data/` e a `secrets/` do dev legíveis no contêiner. A sondagem de 2026-12-08 mostrou ainda que o `litellm` chama `load_dotenv()` ao ser importado e carrega o `/src/.env` quando chamado por `python -c` com `working_dir: /src`.
+- **Decisão:** `tmpfs: ["/tmp:exec"]` (no `moby/sys/mount`, a última opção vence o `noexec` padrão; o Podman aceita a mesma opção), com um teste que lê o `/proc/mounts` e acusa `noexec`. O teste de rede confere `/sys/class/net` igual a `{lo}` e um `OSError` que não seja timeout. Sobre os segredos: `PYTHON_DOTENV_DISABLED=1` no serviço `testes`; uma fixture automática em `tests/conftest.py` aponta o `auth.LOCAL` (a única pasta de credenciais do código) para uma pasta temporária em todo teste; sem `env_file`; rede `none`. Fica como risco residual aceito: um teste que abra pelo caminho os arquivos ignorados pelo git em `/src` ainda os lê na máquina do dev; a regra é nenhum teste abri-los.
+- **Alternativas descartadas:** mascarar `/src/.env` e `/src/.local` com montagens por cima (quando o caminho não existe, o motor cria o ponto de montagem no repositório do host: no Podman, um `.env` vazio e uma `.local/` com dono `100000`); copiar o código para a imagem do estágio `test` (o `.dockerignore` exclui `tests` para a produção, e cada execução exigiria reconstruir); montar uma lista de entradas do topo do repositório (layout plano, dezenas de módulos, lista que envelhece).
+- **Consequências:** a primeira execução em Docker Engine (o CI da F0.1, ou antes, quem tiver o Docker Engine) confirma o `:exec`. Uma pasta nova de credenciais no código tem de passar pelo `auth.LOCAL` ou ganhar fixture própria.
+
+## ADR-023 — `scripts/check-all.sh` como portão local e do CI
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (revisão da F0.2)
+- **Contexto:** o operador exige `CHECK_ALL_EXIT=0` do `scripts/check-all.sh` inteiro, no SHA exato, no corpo de todo PR, e o repositório não tinha esse script. O CI da F0.1 rodava os mesmos comandos um a um.
+- **Decisão:** a F0.2 entrega um `scripts/check-all.sh` mínimo em POSIX `sh`: `build` do serviço `testes` (pulado com `--no-build`), `ruff check .`, `node --check` em `static/*.js` e a suíte, todos pelo `scripts/compose.sh`, sem parar no primeiro erro depois do build. Ele confere a árvore (`git status --porcelain --untracked-files=all`, fora a `.claude`) e termina com `CHECK_ALL_SHA`, `CHECK_ALL_TREE` e `CHECK_ALL_EXIT`; sai com 0 (tudo certo e árvore limpa), 1 (algum passo falhou), 3 (passos certos, árvore suja) ou 2 (uso). O CI da F0.1 chama `scripts/check-all.sh --no-build` depois de carregar a imagem pelo Buildx. As 5 correções do `ruff` saem da F0.1 e entram na F0.2, para o portão sair com 0 já no PR que o cria.
+- **Alternativas descartadas:** deixar as correções na F0.1 (o PR da F0.2 não teria `CHECK_ALL_EXIT=0`); rodar o lint só nos arquivos alterados (baixa o rigor); incluir pyright, hadolint e shellcheck agora (fica para quando os achados herdados forem tratados).
+- **Consequências:** qualquer checagem nova do portão entra no `check-all.sh`, e o CI a herda sem mudar o workflow. O desenho da F0.1 foi revisado (D0.1-3 a D0.1-6).

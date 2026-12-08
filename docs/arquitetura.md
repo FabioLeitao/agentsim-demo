@@ -36,7 +36,7 @@ SQLite (.local/agentsim.db: estado, runs, executions, conversas) · arquivos pro
 | Execução | `runtime.py`, `orchestration.py`, `execution_context.py`, `execution_log.py`, `ebook_workflow.py`, `starter_crew.py` | ferramentas, segurança, dados |
 | Ferramentas e artefatos | `harness.py`, `brain.py`, `quote_pdf.py`, `magazine_pdf.py`, `editorial_html.py`, `native_images.py`, `external_mcp.py`, `mcp_documents.py`, `artifact_history.py`, `plugin_import.py`, `skill_files.py`, `skill_runtime.py` | dados |
 | Segurança (novo) | `security/` | só a biblioteca padrão, `langgraph`/`review_graph` (só em `hitl_gate.py`), `langchain*` (só em `guardrails.py`) |
-| Dados e configuração | `auth.py`, `profiles.py`, `conversation_store.py`, `pricing_demo.py` | nada das camadas de cima |
+| Dados e configuração | `auth.py`, `profiles.py`, `conversation_store.py`, `pricing_demo.py`, `synthetic_insurer.py` (M3.2, só biblioteca padrão) | nada das camadas de cima |
 
 Regras:
 - **Uma camada nunca importa a de cima.** O código herdado tem importações tardias que já cruzam camadas (por exemplo, `brain.py` importa `harness`); elas ficam como estão, mas código novo não cria importação nova para cima.
@@ -76,7 +76,7 @@ Sondagem num contêiner `python:3.12-slim-bookworm`, com o código montado só l
 4. **O gate funciona no mesmo processo do CrewAI:** `create_review_graph(checkpointer=SqliteSaver(...))` sem provedor de modelo para no `human_gate` (`next: ('human_gate',)`) e retoma com `Command(resume="approve")` ou `Command(resume="reject")` a partir de **outra instância** do grafo sobre o mesmo SQLite (o caso real: o pedido nasce na thread do job e a decisão chega pela thread do HTTP). O LangGraph avisa que desserializar `review_graph.state.Diff` do checkpoint "será bloqueado numa versão futura": o adaptador registra o tipo em `allowed_msgpack_modules` (primeiro teste da M4.1), e o `langgraph` fica fixado no lock.
 5. **A primitiva LangChain roda fora de um agente LangChain:** `langchain_core.runnables.RunnableLambda` funciona chamada do código do CrewAI, sem modelo e de forma determinística. O `PIIMiddleware` da `langchain` 1.x existe, mas é middleware de agente (`before_model`/`after_model` do `create_agent`) e os detectores dele ficam num módulo privado (`langchain.agents.middleware._redaction`); não dependemos deles. O pacote `langchain` não entra nas dependências; só o `langchain-core`, que já vem com o `hitl-review-graph`.
 
-**Decisão proposta (ADR-013), aguardando o operador:** atualizar o `crewai` de 1.15.28 para 1.15.50 (mesma série) e regenerar o `requirements.lock` com o `hitl-review-graph` fixado. LangGraph, LangChain e CrewAI rodam no mesmo processo. A alternativa, um serviço separado só com o `hitl-review-graph` falando HTTP com o AgentSim, fica registrada e descartada: dobra o compose, os testes e as falhas possíveis para resolver um conflito que a atualização resolve. Risco: a suíte roda com LLM roteirizado; o `crewai` 1.15.50 com um provedor real ainda não foi exercitado, e isso entra no roteiro da L1.2.
+**Decisão (ADR-013), aprovada pelo operador em 2026-12-08:** atualizar o `crewai` de 1.15.28 para 1.15.50 (mesma série, tarefa F0.8) e depois fixar o `hitl-review-graph` no `requirements.txt` e no lock (M4.1). LangGraph, LangChain e CrewAI rodam no mesmo processo. A alternativa, um serviço separado só com o `hitl-review-graph` falando HTTP com o AgentSim, fica registrada e descartada: dobra o compose, os testes e as falhas possíveis para resolver um conflito que a atualização resolve. Risco: a suíte roda com LLM roteirizado; o `crewai` 1.15.50 com um provedor real ainda não foi exercitado, e isso entra no roteiro da L1.2.
 
 **Fixação do `hitl-review-graph`:** por URL do arquivo do commit, sem `git` na imagem: `hitl-review-graph @ https://github.com/FabioLeitao/hitl-review-graph/archive/a7b57771d2a23c68588b25c9e20ebc6c60f60aa8.tar.gz` no `requirements.txt`, e o lock regenerado com `uv pip compile requirements.txt --python-version 3.12 --universal -o requirements.lock`. Quando a hitl-review-graph#19 sair numa versão nova, a troca é um commit que muda só essa linha e o lock (P7).
 
@@ -205,7 +205,7 @@ A decisão vale uma vez; a segunda chamada recebe 409.
 - **Dinheiro:** `Decimal`, arredondamento `ROUND_HALF_UP` em 2 casas, como `brain.quote`; no JSON, string com 2 casas (`"1234.50"`) e o campo `currency` (`"BRL"` no cenário da Seguradora Ipê). A tela formata `R$ 1.234,50`.
 - **Identificadores:** `str(uuid.uuid4())` para jobs, como hoje; `uuid4().hex` para gates.
 - **Configuração e segredos:** variáveis `AGENTSIM_*`; segredos só em `.local/` (arquivos do dono) ou no `.env` ignorado; nunca no repositório. Testes usam valores falsos com prefixo `test-` (ex.: `sk-test-fake`).
-- **Dados:** só sintéticos (R12), gerados com semente fixa.
+- **Dados:** só sintéticos (R12), gerados com semente fixa. Os da Seguradora Ipê saem de `synthetic_insurer.py` para `examples/seguradora-ipe/` (contrato `seguradora-ipe/1`, ADR-020) e são lidos só por `synthetic_insurer.load`.
 - **Marcas:** "WABIX", "Wabix" e "AgentSim" são protegidas pela licença e nunca removidas (ADR-008). Marcas reais de seguradoras são proibidas (R11); a lista da M3.4 nunca inclui as protegidas.
 
 ## 7. Padrões de teste
@@ -233,7 +233,7 @@ Os testes existentes (estilo `unittest`) ficam como estão; testes novos podem s
 - **Aleatoriedade:** `random.Random(semente)` explícito; nunca o `random` global no código novo.
 - **Rede:** nenhuma chamada real. O contêiner de testes roda com `network_mode: none`; servidores de fixture escutam em `127.0.0.1` dentro do próprio contêiner.
 - **Banco:** um arquivo SQLite temporário por teste; o checkpoint do gate também.
-- **Ordem:** os testes não dependem da ordem; o `pytest-randomly` passa a valer depois da linha de base (F0.4) mostrar que a suíte atual aguenta ordem aleatória. A semente sai no cabeçalho e reproduz com `-p randomly -p "randomly_seed=<n>"`.
+- **Ordem:** os testes não dependem da ordem; o `pytest-randomly` passa a valer na F0.7, que primeiro roda a suíte com algumas sementes e corrige o que depender da ordem (a F0.4 só registra a linha de base). A semente sai no cabeçalho e reproduz com `--randomly-seed=<n>`; `-p no:randomly` desliga o plugin (os dois conferidos no contêiner de testes em 2026-12-08, com `pytest-randomly` 3.x).
 - **Guardrails:** sem modelo (ADR-017); o corpus versionado é a entrada dos testes.
 
 ### 7.4 Testes de aceitação
@@ -242,6 +242,7 @@ Os testes existentes (estilo `unittest`) ficam como estão; testes novos podem s
 - **Marca de pendente:** `@pytest.mark.aceitacao` e `@pytest.mark.xfail(strict=True, raises=AssertionError, reason="pendente: <ID>")`. Com `strict`, um teste que passa ainda marcado quebra a execução. Com `raises=AssertionError`, só a asserção falha conta como esperada: erro de fixture, de importação ou de configuração aparece como erro. O dev tira a marca no PR que implementa a tarefa.
 - **Configuração** (`pyproject.toml`): `[tool.pytest.ini_options]` com `testpaths = ["tests"]`, `addopts = "-q --strict-markers --strict-config"`, `xfail_strict = true` e o marcador `aceitacao` registrado.
 - **Comandos:**
+  - portão antes do push e no CI: `scripts/check-all.sh` (build, `ruff`, `node --check` e suíte; últimas linhas `CHECK_ALL_SHA`, `CHECK_ALL_TREE` e `CHECK_ALL_EXIT`, que vão no corpo do PR; ADR-023)
   - suíte inteira: `scripts/compose.sh -p agentsim-test -f compose.test.yaml run --rm testes`
   - só aceitação: `scripts/compose.sh -p agentsim-test -f compose.test.yaml run --rm testes pytest -m aceitacao`
   - lint: `scripts/compose.sh -p agentsim-test -f compose.test.yaml run --rm testes ruff check .`
@@ -256,7 +257,8 @@ Os testes existentes (estilo `unittest`) ficam como estão; testes novos podem s
 | `node --check static/*.js` | sintaxe do frontend (já era a checagem do original); o Node já está na imagem | F0.1 |
 | `time-machine` | relógio onde a injeção não alcança | pedido (seção 14) |
 | `hypothesis` | guardrails: variações de ataque (caixa, acentos, espaços, Unicode) e perguntas legítimas que não podem ser bloqueadas | pedido |
-| `pytest-randomly` | ordem aleatória | pedido, depois da F0.4 |
+| `pytest-randomly` | ordem aleatória | F0.7 |
+| `coverage` | medir a cobertura da linha de base (manual, sem mínimo no CI; ADR-019) | F0.4 |
 | `import-linter` | contratos de camada da seção 2 | pedido |
 | `pyright` estrito, só em `security/` | tipos do código novo de segurança; o código herdado não entra | pedido |
 | `mutmut` | mutação à mão, só em `security/`, no clone (mutar, rodar, `git checkout -- <arquivo>`) | sob demanda do revisor |
@@ -283,7 +285,7 @@ Os testes existentes (estilo `unittest`) ficam como estão; testes novos podem s
 - `.github/workflows/ci.yml`, workflow `CI`, job `testes` (nome do check obrigatório da F0.3).
 - Gatilhos: `pull_request` (sempre) e `push` no `main` com `paths-ignore: ["docs/**", ".claude/agent-memory/**"]`.
 - `concurrency: {group: ci-${{ github.ref }}, cancel-in-progress: true}`.
-- Constrói a imagem do estágio `test` com cache do Buildx (`type=gha`) e roda os comandos da seção 7.4 pelo `scripts/compose.sh`.
+- Constrói a imagem do estágio `test` com cache do Buildx (`type=gha`) e roda `scripts/check-all.sh --no-build` (seção 7.4, ADR-023), que passa pelo `scripts/compose.sh`.
 - O Security Gate (M6) entra como jobs novos no mesmo workflow ou num workflow irmão, definido no desenho da M6.1.
 
 ## 12. TDD no projeto
@@ -306,12 +308,11 @@ Sempre merge commit (`gh pr merge --merge`), nunca squash nem rebase (ADR-018).
 2. **Ganchos de git** (`.githooks/pre-commit` e `pre-push` pelo `scripts/compose.sh`, seção 10) — backend, depois da F0.2.
 3. **Ferramentas de qualidade do pacote `security/`** (`import-linter` com os contratos da seção 2, `pyright` estrito em `security/`, `time-machine`, `hypothesis`) — backend, depois da F0.1 e antes da M4.1 e da M5.1.
 4. **`pytest-randomly`** — qa ou backend, depois da F0.4.
-5. **Atualização do CrewAI e do lock** (ADR-013), só se o operador aprovar; pré-requisito da M4.1 e da M5.2 — backend, depois da F0.1; ou dentro da M4.1, se o project-manager preferir.
+5. **Atualização do CrewAI e do lock** (ADR-013): aprovada pelo operador em 2026-12-08; é a F0.8, pré-requisito da M4.1 e da M5.2.
 6. **Base visual** (variáveis CSS em `:root` para cores, fonte e espaçamento, com os estados de segurança) — ux, antes da M4.3 e da M5.4.
 
 **Perguntas em aberto (para o cliente, pelo project-manager):**
 - **Quem aparece como autor da decisão HITL na demo local:** suposição `operador-local` (sem login). Alternativa: pedir um nome ao aprovar, ou ligar o login da ADR-005 na demo.
-- **Atualização do CrewAI (ADR-013):** decisão do operador (dependência central). Se vetar, a alternativa é o serviço separado para o gate, com mais um contêiner e um contrato HTTP.
 - **Prazo do gate HITL:** suposição de 300 s, com a ação negada ao expirar. Se o cliente quiser esperar sem prazo, o envoltório espera até o fim do orçamento do agente, e o `expired` só aparece quando o job acaba.
 - **Texto do crédito do operador** (M3.5): suposição no desenho da M3.5.
 
