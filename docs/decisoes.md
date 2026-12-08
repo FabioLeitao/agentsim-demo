@@ -93,10 +93,10 @@ As decisões ADR-001 a ADR-008 vêm do projeto original (WABIX AgentSim, de Feli
 
 ## ADR-013 — LangGraph e LangChain no mesmo processo do CrewAI, com o CrewAI 1.15.50
 
-- **Data:** 2026-12-08 · **Status:** proposta, aguardando o operador (atualização de uma dependência central) · **Propôs:** arquiteto-senior (M3.1)
+- **Data:** 2026-12-08 · **Status:** aceita · **Propôs:** arquiteto-senior (M3.1) · **Decidiu:** operador, em 2026-12-08 ("CrewAI 1.15.50: SIM, pode atualizar, passando pelos testes"; evento `coordenacao` do project-manager na issue #30)
 - **Contexto:** sondagem de 2026-12-08: o `hitl-review-graph` v0.1.0 exige `mcp>=1.30`, e o `crewai==1.15.28` fixa `mcp~=1.28.1`; os dois não instalam juntos. O `crewai==1.15.50` aceita `mcp>=1.30,<2`, resolve com `langgraph 1.2.25` e `langchain-core 1.9.2`, e a suíte atual dá o mesmo resultado nas duas versões (77 de 78; a falha é da sondagem com o código só leitura). A sondagem incluiu `langchain>=1,<2`, que a decisão exclui.
-- **Decisão proposta:** atualizar o `crewai` para 1.15.50 e fixar o `hitl-review-graph` pelo commit `a7b57771d2a23c68588b25c9e20ebc6c60f60aa8` (URL do arquivo do commit, sem `git` na imagem). Tudo no mesmo processo. Descartada a alternativa de um serviço separado para o gate.
-- **Consequências:** 162 linhas do `requirements.lock` mudam. O `crewai` 1.15.50 com provedor real ainda não foi exercitado (vai para o roteiro da L1.2). Detalhes em `docs/arquitetura.md`, seção 3.2.
+- **Decisão:** atualizar o `crewai` para 1.15.50 e fixar o `hitl-review-graph` pelo commit `a7b57771d2a23c68588b25c9e20ebc6c60f60aa8` (URL do arquivo do commit, sem `git` na imagem). Tudo no mesmo processo. Descartada a alternativa de um serviço separado para o gate.
+- **Consequências:** duas tarefas, nesta ordem: a F0.8 troca só o CrewAI e regenera os locks (a suíte inteira tem de passar igual, condição do operador); a M4.1 acrescenta a linha do `hitl-review-graph` e o adaptador. Resolução de 2026-12-08 a partir do lock do `main`: só o CrewAI muda 178 linhas do lock (`mcp` 1.28.1 → 1.30.0 e `litellm` 1.106.0 → 1.105.3); com o `hitl-review-graph`, 294. O `crewai` 1.15.50 com provedor real ainda não foi exercitado (vai para o roteiro da L1.2). Detalhes em `docs/arquitetura.md`, seção 3.2, e em `docs/desenho/F0.8.md`.
 
 ## ADR-014 — Pacote `security/` com fronteiras fixas
 
