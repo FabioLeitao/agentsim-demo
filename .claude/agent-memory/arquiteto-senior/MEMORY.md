@@ -1,1 +1,2 @@
-- [Pontos frágeis](pontos-frageis.md) — crewai×hitl (mcp), gate por diff sintético, msgpack LangGraph, teste grava em .local, espera × max_execution_time
+- [Pontos frágeis](pontos-frageis.md) — crewai×hitl (ADR-013 aceita, litellm volta), gate por diff sintético, msgpack LangGraph, teste grava em .local, espera × max_execution_time, docs sem marcas, CPF DV inválido
+- [Desenhos corrigidos](desenhos-corrigidos.md) — F0.1 (-qq), base 7.3 (randomly), protótipo M3.4: rodar o comando antes de gravar
