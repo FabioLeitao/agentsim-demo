@@ -16,6 +16,7 @@ Achados da sondagem da base (M3.1, 2026-12-08), que não estão óbvios no códi
 - A suíte nunca foi provada sem rede (tiktoken, telemetria do CrewAI) — D0.2-1.
 
 - A M3.4 varre `docs/` (menos briefing, plano, decisões e o próprio desenho M3.4): desenhos e arquitetura NÃO citam marcas reais pelo nome, só "a lista da M3.4".
+- `.claude/seguranca/snapshots/<sha>/` (ignorado pelo git) guarda cópias inteiras da árvore, e `.claude/revisao-cega/` os pareceres: todo teste que percorre o repositório por pastas tem de pular `.claude` inteira (pegou a M3.4).
 - CPFs da M3.2 têm o 2º dígito verificador errado de propósito: a detecção/máscara de CPF da M5 não pode exigir DV válido.
 - Com o `addopts = -q`, qualquer `pytest ... -q` vira `-qq` e some a linha "N tests collected" (pegou a F0.1).
 
