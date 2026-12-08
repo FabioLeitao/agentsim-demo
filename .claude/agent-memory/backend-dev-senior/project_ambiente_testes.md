@@ -11,5 +11,6 @@ Testes e lint rodam só no contêiner `testes` do `compose.test.yaml` (F0.2, ADR
 
 **How to apply:**
 - O `main` local rastreia o remoto `wabix` (sem push). Branch a partir de `origin/main` e PR sempre com `--repo FabioLeitao/agentsim-demo`.
-- Há erros de `ruff` pré-existentes no `main` (ex.: E701 em `tests/test_site_access.py`); a correção é da F0.1, não misturar.
-- Não existe `scripts/check-all.sh` neste repo; a verificação é a suíte e o lint no contêiner mais o `lint-here`.
+- O portão é `scripts/check-all.sh` (ADR-023): roda na árvore limpa, depois de commitar tudo (inclusive a memória), e as três linhas `CHECK_ALL_*` vão para o corpo do PR. A `.claude` fica fora da conferência da árvore.
+- O `ruff check .` do `main` sai com 0 desde a F0.2; erro novo de `ruff` é falha nova. Os 4 `reportOperatorIssue` do pyright em `tests/test_site_access.py` e os 3 achados do hadolint no `Dockerfile` são pré-existentes (nomear, não esconder).
+- `tests/conftest.py` já aponta o `auth.LOCAL` para `tmp_path` em todo teste (D0.2-10); teste novo não precisa do `patch` próprio, e nunca deve abrir `/src/.env`, `/src/.local`, `/src/data` nem `/src/secrets`.
