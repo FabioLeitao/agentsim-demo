@@ -48,11 +48,15 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 ## Timeline
 
 ### F0 — Fundação (MVP)
-- **F0.1** Workflow do GitHub Actions: `pytest` e `ruff` em Python 3.12, a partir do `requirements.lock` (R1, R3) — backend
+- **F0.1** Workflow do GitHub Actions: `pytest` e `ruff` em Python 3.12, a partir do `requirements.lock` (R1, R3) — backend. Depende da F0.2
 - **F0.2** Compose de testes, com variáveis falsas de provedor (R2) — backend
 - **F0.3** Proteção do `main` com o check da F0.1 (R1) — gestão (project-manager). Depende da F0.1
 - **F0.4** Registro da linha de base: testes, cobertura e o que exige conta real (R3) — qa. Depende da F0.2
 
+- **F0.5** Ganchos de git: pre-commit com o lint e pre-push com a suíte (R1, R3) — backend. Depende da F0.2 *(pedida pelo arquiteto-senior na base da arquitetura)*
+- **F0.6** Ferramentas do pacote `security/`: import-linter, pyright estrito, time-machine e hypothesis (R17, R18) — backend. Depende da F0.2 *(pedida pelo arquiteto-senior na base da arquitetura)*
+- **F0.7** pytest-randomly na suíte (R3) — backend. Depende da F0.4 *(pedida pelo arquiteto-senior na base da arquitetura)*
+- **F0.8** Atualizar o CrewAI de 1.15.28 para 1.15.50 e o lock, para o `hitl-review-graph` instalar no mesmo processo (ADR-013) (R16) — backend. Depende da F0.2 *(pedida pelo arquiteto-senior; espera a decisão do operador)*
 ### ~~M1 — Robustez da execução~~ — fora do escopo (cliente, 2026-12-08)
 - ~~**M1.1** Cancelamento de execução~~ — fora do escopo
 - ~~**M1.2** Retomada após reinício~~ — fora do escopo
@@ -69,17 +73,18 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 - **M3.4** Varredura de marcas reais: remover AXA e qualquer outra marca de código, telas, dados e docs, com um teste que impede a volta (R11) — backend. Depende da F0.1
 - **M3.5** Atribuição: rodapé do autor intacto, crédito do operador junto, licença e copyright conferidos por teste (R13) — ux. Depende da F0.1
 
+- **M3.6** Base visual com variáveis CSS para as telas de segurança (R19) — ux. Depende da M3.5 *(pedida pelo arquiteto-senior na base da arquitetura)*
 ### M4 — Gate HITL (MVP, depois da M3.1)
-- **M4.1** Integração do `hitl-review-graph` como dependência fixada e adaptador para as ferramentas do AgentSim (R16) — backend. Depende da M3.1
+- **M4.1** Integração do `hitl-review-graph` como dependência fixada e adaptador para as ferramentas do AgentSim (R16) — backend. Depende da M3.1, da F0.6, da F0.8
 - **M4.2** Pausa antes das ações sensíveis (emitir cotação, consultar a base de clientes), com retomada após a decisão (R15) — backend. Depende da M4.1, da M3.3
-- **M4.3** Tela de aprovação no Watch & run e no chat: o que o agente quer fazer, com quais dados, e os botões Aprovar e Rejeitar (R15) — ux. Depende da M4.2
+- **M4.3** Tela de aprovação no Watch & run e no chat: o que o agente quer fazer, com quais dados, e os botões Aprovar e Rejeitar (R15) — ux. Depende da M4.2, da M3.6
 - **M4.4** Registro auditável das decisões HITL, visível no histórico da execução (R16) — backend + ux. Depende da M4.2
 
 ### M5 — Guardrails LangChain (MVP, depois da M3.1)
-- **M5.1** Escopo de ferramentas por agente: lista explícita por agente, bloqueio e registro da chamada fora do escopo (R17) — backend. Depende da M3.1
+- **M5.1** Escopo de ferramentas por agente: lista explícita por agente, bloqueio e registro da chamada fora do escopo (R17) — backend. Depende da M3.1, da F0.6
 - **M5.2** Guardrails de entrada: prompt injection e jailbreak (R18) — backend. Depende da M5.1
 - **M5.3** Guardrails de saída: vazamento do prompt de sistema, de segredos e de dados de clientes (R18) — backend. Depende da M5.1
-- **M5.4** Bloqueio ao vivo no Watch & run e no chat, com o motivo, e o painel de ataques de exemplo para a demonstração (R19) — ux. Depende da M5.2, da M5.3
+- **M5.4** Bloqueio ao vivo no Watch & run e no chat, com o motivo, e o painel de ataques de exemplo para a demonstração (R19) — ux. Depende da M5.2, da M5.3, da M3.6
 
 ### M6 — Security Gate no CI (MVP, depois da F0 e da M5)
 - **M6.1** SAST, varredura de dependências e de segredos no workflow, reprovando com achado alto (R20) — backend. Depende da F0.1
@@ -161,4 +166,6 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 
 ### Em aberto
 
-_(nenhuma)_
+- **P10:** Quanto tempo o pedido de aprovação espera por você antes de expirar? Se ninguém responder, (a) após 5 minutos a ação é negada; (b) espera sem limite; (c) outro prazo. **Suposição:** (a), negar por padrão é o comportamento seguro que se espera mostrar numa entrevista. *Afeta:* R15, M4.2, T4.1. *(levantada pelo arquiteto na base)*
+- **P11:** Que nome aparece como autor da decisão na demonstração local? (a) "operador-local"; (b) o seu nome. **Suposição:** (a), sem login na demo local. *Afeta:* R16, M4.4, T4.2. *(levantada pelo arquiteto na base)*
+- **P12:** Qual o texto do seu crédito no rodapé? (a) "Versão modificada por Fabio Tavares Leitao (2026) — fork independente, sem vínculo com a Wabix"; (b) outro texto. **Suposição:** (a). *Afeta:* R13, M3.5, T3.4. *(levantada pelo arquiteto na base)*
