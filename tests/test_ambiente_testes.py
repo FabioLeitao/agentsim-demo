@@ -56,7 +56,7 @@ class ContainerIsolationTests(unittest.TestCase):
     def test_D0_2_8_ruff_version_matches_dev_lock(self):
         lock = (REPO / "requirements-dev.lock").read_text()
         pinned = re.search(r"^ruff==(\S+)", lock, re.MULTILINE)
-        self.assertIsNotNone(pinned, "ruff sem versão exata no requirements-dev.lock")
+        assert pinned is not None, "ruff sem versão exata no requirements-dev.lock"
         result = subprocess.run(["ruff", "--version"], capture_output=True, text=True, check=True)
         self.assertEqual(result.stdout.split()[-1], pinned.group(1))
 
