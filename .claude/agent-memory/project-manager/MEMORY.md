@@ -1,0 +1,1 @@
+- [Estado do projeto](project_estado.md) — plano 2026-12-08 aguardando aprovação; formulário r1 (P1–P5) enviado
