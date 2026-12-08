@@ -322,6 +322,6 @@ Sempre merge commit (`gh pr merge --merge`), nunca squash nem rebase (ADR-018).
 - **Prazo do gate HITL:** suposição de 300 s, com a ação negada ao expirar. Se o cliente quiser esperar sem prazo, o envoltório espera até o fim do orçamento do agente, e o `expired` só aparece quando o job acaba.
 - **Texto do crédito do operador** (M3.5): suposição no desenho da M3.5.
 
-**Pedidos da rodada de 2026-12-08 (desenhos da F0.9, F0.5, F0.6, M3.3 e M3.6):** dependências F0.9 → F0.1, F0.5 → F0.9 e M3.3 → M3.4; e uma tarefa nova de tradução do resto da interface para pt-BR (R14).
+**Pedidos da rodada de 2026-12-08 (desenhos da F0.9, F0.5, F0.6, M3.3 e M3.6):** dependências F0.5 → F0.9 e M3.3 → M3.4 (a F0.9 depende da F0.1, já mesclada); e uma tarefa nova de tradução do resto da interface para pt-BR (R14).
 
 **Premissas a confirmar:** o `wsl env VAR=valor docker compose` repassa a tag (F0.9, sem máquina Windows); a suíte passa sem rede (F0.2, primeiro teste); o registro de `review_graph.state.Diff` em `allowed_msgpack_modules` silencia o aviso do LangGraph sem quebrar a retomada (M4.1, primeiro teste); o `max_execution_time` do CrewAI conta a espera humana (M4.2).
