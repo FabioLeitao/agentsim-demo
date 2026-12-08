@@ -12,3 +12,11 @@ O fork é uma **vitrine pública para entrevistas em Segurança de IA** (descri�
 **Execução (2026-12-08):** cliente aprovou o plano e P6–P9 pelas suposições. Issues #1–#25 (tarefas) e #26 ([registro]). Última sincronização: 2026-12-08. Rodada 1 iniciada 2026-12-08T17:30 UTC: base entregue (M3.1 fechada); F0.2 liberada ao backend; QA nos testes da M3.5; F0.5–F0.8 e M3.6 criadas (#27–#31); F0.8 adiada à espera do operador (ADR-013, CrewAI 1.15.50); P10–P12 novas → formulário r3 no fim da rodada. Remoto `wabix` sem push (proteção do Owl; não alterar); tudo só em FabioLeitao/agentsim-demo.
 
 **Rodada 1 (até 2026-12-08 ~20h UTC):** mesclados F0.2 (PR #33, exceção sem CI) e F0.1 (PR #38); proteção do main aplicada (testes). Criadas F0.9 #36, F0.10 #39, M3.7 #40. PRs de testes do QA abertos: #32 (M3.5, conflito no conftest), #35 (M3.2), #37 (M3.4, precisa ajuste ao desenho revisado da M3.4). PR #34 = memória do revisor. Perguntas novas P10–P17 → formulário r3 no fim da rodada. O `main` local rastreia `wabix/main`: atualizar sempre com `git rebase origin/main`, nunca `git pull`.
+
+**Rodada 1 em andamento (início 2026-12-08T17:30 UTC). Próximos passos:**
+- M3.2, PR #43 (head 97eb138): cyber → cego → revisor-senior → merge.
+- M3.4 testes, PR #37: volta ao QA (haiku) por conflito add/add na memória do qa-senior (lado do PR; tirar linhas 13 e 16; check-all de novo); depois cego novo + senior.
+- M3.5 (#9): liberar ao frontend-dev (sonnet) depois da M3.2 (não pôr dois que trocam branch juntos).
+- Depois: QA testes M3.3 (#7); F0.5+F0.9 num PR (backend); F0.8, F0.6, F0.4, F0.10, F0.11 (#42, qa), M3.6, M3.7 (#40).
+- PRs de memória #34 e #41 (revisor) esperam revisão.
+- Fim da rodada: custo (custos.py desde 2026-12-08T17:30), docs/custos.md, formulário r3 com P10–P17.
