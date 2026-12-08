@@ -74,11 +74,14 @@ class SiteAccessTests(unittest.TestCase):
         process = MagicMock()
         process.stdout = io.StringIO('https://auth.openai.com/codex/device\nABCD-EFGH\n')
         process.poll.return_value = None
-        with patch.dict(os.environ, {'AGENTSIM_PUBLIC_URL':'https://agentsim.example.com'}), patch('native_images.shutil.which', return_value='/usr/bin/codex'), patch('native_images.subprocess.Popen',return_value=process) as spawn, patch('native_images.threading.Timer'):
+        # D0.2-6: a pasta do runtime de imagens vai para uma pasta temporária, nunca para o repositório.
+        with tempfile.TemporaryDirectory() as folder, patch.object(auth, 'LOCAL', Path(folder)), patch.dict(os.environ, {'AGENTSIM_PUBLIC_URL':'https://agentsim.example.com'}), patch('native_images.shutil.which', return_value='/usr/bin/codex'), patch('native_images.subprocess.Popen',return_value=process) as spawn, patch('native_images.threading.Timer'):
             native_images._LOGIN.clear()
             result = native_images.ChatGPTImageRuntime.login()
             self.assertEqual(result, {'url':'https://auth.openai.com/codex/device','code':'ABCD-EFGH'})
             self.assertIn('--device-auth',spawn.call_args.args[0])
+            codex_home = Path(spawn.call_args.kwargs['env']['CODEX_HOME'])
+            self.assertTrue(codex_home.is_relative_to(Path(folder).resolve()))
             native_images._LOGIN.clear()
 
     def test_multiple_accounts_and_legacy_config(self):
@@ -102,4 +105,5 @@ class SiteAccessTests(unittest.TestCase):
                 path.write_text(json.dumps(users[0]))
                 self.assertTrue(site_access.login('owner', 'fixture-shared-password'))
                 path.write_text(json.dumps({'users': [users[0], users[0]]}))
-                with self.assertRaises(ValueError): site_access.config()
+                with self.assertRaises(ValueError):
+                    site_access.config()

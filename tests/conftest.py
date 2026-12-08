@@ -1,4 +1,4 @@
-"""Fixtures compartilhadas (arquitetura, seção 7.2).
+"""Configuração comum da suíte (desenho F0.2, D0.2-10; arquitetura, seção 7.2).
 
 `servidor_aceitacao` inicia o servidor de verdade numa porta efêmera, com o estado
 isolado numa pasta temporária e sem login. A aceitação importa o `server` só para
@@ -10,17 +10,22 @@ from http.server import ThreadingHTTPServer
 
 import pytest
 
+import auth
 
-def pytest_configure(config):
-    # A F0.2 registra o marcador no pyproject.toml; registrar aqui também é inofensivo
-    # e mantém `--strict-markers` válido enquanto a F0.2 não entra no main.
-    config.addinivalue_line("markers", "aceitacao: teste de aceitação de caixa-preta do QA")
+
+@pytest.fixture(autouse=True)
+def _isolated_auth_local(tmp_path, monkeypatch):
+    """Aponta o auth.LOCAL, a pasta de credenciais do código, para uma pasta temporária.
+
+    Vale para os testes em função do pytest e para os unittest.TestCase. Um
+    patch.object(auth, "LOCAL", ...) do próprio teste continua valendo por cima.
+    """
+    monkeypatch.setattr(auth, "LOCAL", tmp_path / "agentsim-local")
 
 
 @pytest.fixture
 def servidor_aceitacao(tmp_path, monkeypatch):
     """URL base (sem barra final) de um servidor AgentSim isolado e sem login."""
-    import auth
     import server
 
     monkeypatch.delenv("AGENTSIM_LOGIN_FILE", raising=False)
