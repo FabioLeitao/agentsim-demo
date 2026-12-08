@@ -11,7 +11,10 @@ Achados da sondagem da base (M3.1, 2026-12-08), que não estão óbvios no códi
 - `publish_quote()`/`calculate_quote()` não têm argumentos (leem `config`): sem o provedor de payload, o gate mostraria `{}`. Erro que quase passou na primeira versão da base.
 - LangGraph 1.2.x avisa que desserializar `review_graph.state.Diff` do checkpoint será bloqueado no futuro → `allowed_msgpack_modules` (M4.1).
 - Um teste (`test_remote_native_login_uses_device_flow_and_returns_code`) grava em `<repo>/.local/` → falha com código só leitura (F0.2 corrige).
-- O `ruff` acha 5 erros no código herdado (F0.1 corrige; não ampliar ignore).
+- Docker Engine × Podman: o `tmpfs` do Docker Engine é `noexec` por padrão (o do Podman 5.4.2 não); máscara por montagem aninhada num bind `:ro` cria o ponto de montagem no HOST quando o caminho não existe (`.env`/`.local/` com dono 100000). Esta máquina só tem Podman: o que é do Docker Engine é premissa até o CI.
+- O `litellm` chama `load_dotenv()` no import: por `python -c` com cwd `/src` ele carrega o `.env` do dev; `PYTHON_DOTENV_DISABLED=1` desliga (ADR-022). Sem `LITELLM_LOCAL_MODEL_COST_MAP=True`, o import tenta baixar a tabela de preços (espera e repete).
+- O contêiner de testes não tem `git`; o `scripts/check-all.sh` roda no host e é testado com `git`/`docker` falsos (ADR-023).
+- O `ruff` acha 5 erros no código herdado (a F0.2 corrige desde a revisão de 2026-12-08; não ampliar ignore).
 - Risco aberto para a M4.2: o `max_execution_time` do CrewAI pode contar a espera humana do gate.
 - A suíte nunca foi provada sem rede (tiktoken, telemetria do CrewAI) — D0.2-1.
 

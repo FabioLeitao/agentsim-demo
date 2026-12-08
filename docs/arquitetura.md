@@ -242,6 +242,7 @@ Os testes existentes (estilo `unittest`) ficam como estão; testes novos podem s
 - **Marca de pendente:** `@pytest.mark.aceitacao` e `@pytest.mark.xfail(strict=True, raises=AssertionError, reason="pendente: <ID>")`. Com `strict`, um teste que passa ainda marcado quebra a execução. Com `raises=AssertionError`, só a asserção falha conta como esperada: erro de fixture, de importação ou de configuração aparece como erro. O dev tira a marca no PR que implementa a tarefa.
 - **Configuração** (`pyproject.toml`): `[tool.pytest.ini_options]` com `testpaths = ["tests"]`, `addopts = "-q --strict-markers --strict-config"`, `xfail_strict = true` e o marcador `aceitacao` registrado.
 - **Comandos:**
+  - portão antes do push e no CI: `scripts/check-all.sh` (build, `ruff`, `node --check` e suíte; últimas linhas `CHECK_ALL_SHA`, `CHECK_ALL_TREE` e `CHECK_ALL_EXIT`, que vão no corpo do PR; ADR-023)
   - suíte inteira: `scripts/compose.sh -p agentsim-test -f compose.test.yaml run --rm testes`
   - só aceitação: `scripts/compose.sh -p agentsim-test -f compose.test.yaml run --rm testes pytest -m aceitacao`
   - lint: `scripts/compose.sh -p agentsim-test -f compose.test.yaml run --rm testes ruff check .`
@@ -284,7 +285,7 @@ Os testes existentes (estilo `unittest`) ficam como estão; testes novos podem s
 - `.github/workflows/ci.yml`, workflow `CI`, job `testes` (nome do check obrigatório da F0.3).
 - Gatilhos: `pull_request` (sempre) e `push` no `main` com `paths-ignore: ["docs/**", ".claude/agent-memory/**"]`.
 - `concurrency: {group: ci-${{ github.ref }}, cancel-in-progress: true}`.
-- Constrói a imagem do estágio `test` com cache do Buildx (`type=gha`) e roda os comandos da seção 7.4 pelo `scripts/compose.sh`.
+- Constrói a imagem do estágio `test` com cache do Buildx (`type=gha`) e roda `scripts/check-all.sh --no-build` (seção 7.4, ADR-023), que passa pelo `scripts/compose.sh`.
 - O Security Gate (M6) entra como jobs novos no mesmo workflow ou num workflow irmão, definido no desenho da M6.1.
 
 ## 12. TDD no projeto
