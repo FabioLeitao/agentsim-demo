@@ -230,3 +230,10 @@ As decisões ADR-001 a ADR-008 vêm do projeto original (WABIX AgentSim, de Feli
   - um teste prova que, trocando cada variável pelo valor, o CSS volta a ser o de antes.
 - **Alternativas descartadas:** tokenizar todas as cores (tarefa grande, sem ganho para as telas novas); um framework de CSS (o frontend é JavaScript puro, sem build).
 - **Consequências:** tela nova usa só as variáveis e nunca usa a cor como único sinal de estado. O contraste herdado de `--color-muted` sobre `--color-bg` (4,49:1) fica registrado para a revisão de acessibilidade.
+
+## ADR-029 — Testes de aceitação "guarda", sem marca de pendente
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (revisão do PR #32, M3.5)
+- **Contexto:** a seção 7.4 pedia `xfail(strict=True)` em todo teste novo de aceitação. O A3.5-5 (o `LICENSE` igual ao do upstream) já vale antes da M3.5: marcado como pendente, daria XPASS e quebraria a suíte. O QA o entregou sem a marca, declarado no PR, e o revisor aceitou.
+- **Decisão:** a aceitação tem duas categorias. Pendente: comportamento que a tarefa entrega, com `xfail(strict=True, raises=AssertionError)` até o PR da tarefa. Guarda: comportamento que já vale no `main` e que a tarefa não pode quebrar, só com `@pytest.mark.aceitacao`. O desenho classifica (escreve "(guarda)" no item A) e o teste repete "(guarda)" depois do ID, na primeira linha da docstring.
+- **Consequências:** um teste pendente que passa no PR dos testes, sem a classificação de guarda no desenho, volta ao arquiteto, em vez de virar guarda por decisão do QA. A guarda roda desde o PR dos testes, então protege também as tarefas mescladas antes da que a definiu.
