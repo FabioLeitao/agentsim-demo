@@ -1,0 +1,1 @@
+- [Pontos frágeis](pontos-frageis.md) — crewai×hitl (mcp), gate por diff sintético, msgpack LangGraph, teste grava em .local, espera × max_execution_time

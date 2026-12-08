@@ -1,0 +1,18 @@
+---
+name: pontos-frageis
+description: Pontos frágeis do agentsim-demo achados na base M3.1 (2026-12-08) — conflito crewai×hitl-review-graph, testes que gravam no repo, aviso msgpack do LangGraph, espera humana × max_execution_time
+metadata:
+  type: project
+---
+Achados da sondagem da base (M3.1, 2026-12-08), que não estão óbvios no código:
+
+- `hitl-review-graph` v0.1.0 exige `mcp>=1.30`; `crewai==1.15.28` fixa `mcp~=1.28.1` → não instalam juntos. Resolvido pela ADR-013 (crewai 1.15.50). Se alguém propor fixar o crewai de volta, o gate quebra.
+- O `hitl-review-graph` é um grafo de revisão de **diff**, não um gate de ação genérico: a ação vira diff sintético (ADR-016). O `interrupt` tem texto fixo e o estado não guarda quem/quando → o registro auditável é o evento do AgentSim.
+- LangGraph 1.2.x avisa que desserializar `review_graph.state.Diff` do checkpoint será bloqueado no futuro → `allowed_msgpack_modules` (M4.1).
+- Um teste (`test_remote_native_login_uses_device_flow_and_returns_code`) grava em `<repo>/.local/` → falha com código só leitura (F0.2 corrige).
+- O `ruff` acha 5 erros no código herdado (F0.1 corrige; não ampliar ignore).
+- Risco aberto para a M4.2: o `max_execution_time` do CrewAI pode contar a espera humana do gate.
+- A suíte nunca foi provada sem rede (tiktoken, telemetria do CrewAI) — D0.2-1.
+
+**Why:** cada um desses virou premissa ou decisão nos desenhos; esquecer reabre retrabalho.
+**How to apply:** ao desenhar M4.x/M5.x/M6.x, partir de `docs/arquitetura.md` seções 3 e 4 e conferir se a premissa já foi confirmada pelo dev (PR da F0.2, da M4.1). Ver [[desenhos-corrigidos]] quando houver revisões.

@@ -1,0 +1,132 @@
+# Decisões técnicas — agentsim-demo
+
+Registro de decisões (ADR). Cada decisão tem número, título, data, status, contexto, decisão, consequências e quem decidiu. Quem registra ou recusa é o arquiteto-senior; os outros agentes propõem. Uma decisão nunca é apagada: quando muda, ganha o status "substituída por ADR-NNN".
+
+As decisões ADR-001 a ADR-008 vêm do projeto original (WABIX AgentSim, de Felippe da Silva Ferrão) e foram convertidas de `KnowledgeBase/ARCHITECTURE.md` e `KnowledgeBase/ORCHESTRATION.md` sem mudar o conteúdo; o texto original, em inglês, continua lá e prevalece em caso de dúvida. A partir da ADR-009, são decisões deste fork.
+
+---
+
+## ADR-001 — Navegador, servidor HTTP próprio em loopback e SQLite
+
+- **Data:** 2026 (anterior ao fork) · **Status:** aceita · **Decidiu:** autor original
+- **Contexto:** aplicação didática de um só usuário, para ensinar orquestração de agentes a quem não é técnico.
+- **Decisão:** HTML/CSS/JavaScript no navegador → servidor HTTP Python próprio (`ThreadingHTTPServer`) em loopback → SQLite para configuração, histórico e conversas. As execuções reais rodam numa thread em segundo plano, e `/api/jobs/<id>/events` transmite instantâneos do job por SSE até o fim.
+- **Consequências:** sem framework web e sem passo de build no frontend. Uma execução real por vez. Os jobs não sobrevivem a um reinício (`recover_jobs` marca como `interrupted`).
+
+## ADR-002 — O CrewAI é dono da execução dos agentes
+
+- **Data:** 2026 (anterior ao fork) · **Status:** aceita (versão do CrewAI revista pela ADR-013) · **Decidiu:** autor original
+- **Contexto:** o produto mostra uma execução real, não uma simulação.
+- **Decisão:** o CrewAI executa Agent/Task/Crew. Times com gerente usam `Process.hierarchical` com o gerente escolhido e uma única tarefa-objetivo; o caminho sequencial e o modo de um agente só continuam compatíveis. Cada agente tem o próprio adaptador `ResponsesLLM`, conexão e modelo. Os eventos públicos saem de subclasses (`orchestration.ObservedAgent`, `InteractionTool`), sem listener global.
+- **Consequências:** o raciocínio privado do modelo nunca é exposto; só eventos públicos. Uma requisição que falha continua falha: nenhum resultado de demonstração é inventado.
+
+## ADR-003 — Ferramentas e MCP só por concessão explícita
+
+- **Data:** 2026 (anterior ao fork) · **Status:** aceita · **Decidiu:** autor original
+- **Contexto:** agentes não podem ganhar ferramentas por descoberta.
+- **Decisão:** o registro local protegido é a autoridade das conexões MCP e das credenciais. Descobrir uma ferramenta não a concede. Cada chamada confere a concessão ao agente, a revisão atual da ferramenta e da conexão e o esquema JSON da entrada. Editar ou remover uma definição revoga as permissões. Redirecionamentos e referências remotas de esquema são bloqueados. Os argumentos e resultados brutos de ferramentas externas ficam fora dos eventos da linha do tempo.
+- **Consequências:** é a base sobre a qual a M5.1 (escopo por agente, R17) se apoia; a M5.1 acrescenta o bloqueio registrado, não substitui a concessão.
+
+## ADR-004 — Credenciais em arquivos locais do dono, sem cifra
+
+- **Data:** 2026 (anterior ao fork) · **Status:** aceita · **Decidiu:** autor original
+- **Contexto:** aplicação de um só usuário em loopback.
+- **Decisão:** as credenciais ficam em arquivos locais só do dono (`.local/`), não cifradas. O OAuth é um fluxo de cliente público dinâmico com state/nonce/PKCE e redirecionamento loopback exato. Nenhuma credencial ou código privado do Cortex/Codex é reaproveitado (R9).
+- **Consequências:** o cofre cifrado (antiga M1.3) saiu do escopo do fork (cliente, 2026-12-08).
+
+## ADR-005 — Implantação Docker protegida com login do dono
+
+- **Data:** 2026-11-07 · **Status:** aceita · **Decidiu:** autor original
+- **Contexto:** uso remoto autorizado pelo dono.
+- **Decisão:** Nginx termina o HTTPS; uma porta de loopback do host chega à porta 8080 do contêiner. `AGENTSIM_PUBLIC_URL` libera só a origem configurada e exige `AGENTSIM_LOGIN_FILE`; `site_access` confere as credenciais com scrypt e emite tokens de sessão aleatórios em memória, com cookie Secure/HttpOnly/SameSite. Vários usuários nomeados compartilham o mesmo espaço de trabalho.
+- **Consequências:** neste fork a demonstração é local (R10, P1); a implantação continua no código, mas não é usada. O "quem" das decisões HITL vem desse login quando ele existe (ADR-016).
+
+## ADR-006 — Histórico de execução persistente e eventos públicos
+
+- **Data:** 2026 (anterior ao fork) · **Status:** aceita · **Decidiu:** autor original
+- **Contexto:** o usuário precisa rever o que os agentes fizeram.
+- **Decisão:** a tabela SQLite `executions` guarda cada evento público e as tentativas falhas, interrompidas ou rejeitadas. Cada evento tem o envelope `{type, data, time, sequence}`, e `execution_log.enrich` acrescenta `implementation`, `where`, `explanation` e o `actor`.
+- **Consequências:** os eventos de segurança deste fork usam o mesmo envelope e o mesmo caminho (ADR-015).
+
+## ADR-007 — Política de skills por time, no escopo da execução
+
+- **Data:** 2026 (anterior ao fork) · **Status:** aceita · **Decidiu:** autor original
+- **Contexto:** comparar execuções com e sem skills sem apagar o registro global.
+- **Decisão:** `skillsEnabled` no time; com `false`, `runtime.execute` clona só o estado da execução e limpa o catálogo e as atribuições de skill, registrando o evento `skill_policy`.
+- **Consequências:** padrão a seguir: políticas da execução mudam uma cópia do estado, nunca o registro persistido.
+
+## ADR-008 — Marca e atribuição preservadas pela licença
+
+- **Data:** 2026 (anterior ao fork) · **Status:** aceita · **Decidiu:** autor original (licença "AgentSim Attribution and Brand Preservation License 1.0")
+- **Contexto:** a licença do projeto exige o rodapé visível e a identificação WABIX/Wabix e AgentSim.
+- **Decisão:** o rodapé "Created in 2026 by Felippe da Silva Ferrão - felippeferrao@wabix.net" e "Powered By Wabix" fica visível em toda interface; marcas WABIX/Wabix e AgentSim não são removidas, escondidas nem substituídas. Créditos adicionais são permitidos sem esconder os originais. Versões modificadas precisam dizer que foram modificadas e por quem, sem sugerir endosso do autor.
+- **Consequências:** R13 e a M3.5. A varredura de marcas reais (M3.4) nunca remove "Wabix", "WABIX" nem "AgentSim".
+
+---
+
+## ADR-009 — pytest como executor da suíte; dependências de desenvolvimento em lock próprio
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (M3.1)
+- **Contexto:** a suíte original é `unittest` (`python -m unittest discover -s tests`); o plano pede `pytest` e `ruff` no CI (R1), e nenhum dos dois está no `requirements.lock`.
+- **Decisão:** o `pytest` executa a suíte inteira, inclusive os testes `unittest` existentes, sem reescrevê-los. As ferramentas de desenvolvimento ficam em `requirements-dev.txt` (faixas) e `requirements-dev.lock` (versões exatas, `uv pip compile requirements-dev.txt -c requirements.lock --universal`), fora da imagem de produção. A configuração do pytest fica em `pyproject.toml`, com `xfail_strict = true` e `--strict-markers`.
+- **Consequências:** sondagem de 2026-12-08 (contêiner `python:3.12-slim-bookworm`, código montado só leitura): o pytest coleta os 78 testes; 77 passaram e 1 falhou (`test_site_access.py::...::test_remote_native_login_uses_device_flow_and_returns_code`, porque grava em `<repositório>/.local/image-runtime` e o código estava montado só leitura; a F0.2 corrige o isolamento). O `ruff` atual acha 5 erros no código do `main` (2 `I001`, 1 `E731`, 2 `E701`), que a F0.1 corrige.
+
+## ADR-010 — Testes num contêiner próprio, sem rede, e o CI roda o mesmo contêiner
+
+- **Data:** 2026-12-08 · **Status:** aceita (premissa a confirmar na F0.2) · **Decidiu:** arquiteto-senior (M3.1)
+- **Contexto:** R2 exige testes isolados, sem credencial real; o CI e a máquina precisam rodar as mesmas checagens.
+- **Decisão:** um estágio `test` no `Dockerfile` (a imagem da aplicação mais o `requirements-dev.lock`) e um `compose.test.yaml` com o serviço `testes`, `network_mode: none`, código montado só leitura e variáveis falsas de provedor. Tudo passa por `scripts/compose.sh`. O workflow do CI (F0.1) constrói essa imagem e roda o mesmo comando.
+- **Consequências:** a F0.1 passa a depender da F0.2 (pedido ao project-manager). Premissa a confirmar: a suíte passa sem rede (o `tiktoken`, a telemetria do CrewAI e o `kaleido` podem tentar a rede).
+
+## ADR-011 — Ganchos de git que não travam documentação
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (M3.1)
+- **Contexto:** o gancho que sobe o Docker não pode travar commits só de plano, desenho ou memória.
+- **Decisão:** scripts em `.githooks/` (ativados com `git config core.hooksPath .githooks`), não a ferramenta `pre-commit`. O `pre-commit` roda o lint no contêiner; o `pre-push` roda a suíte. Os dois saem sem rodar nada quando todos os arquivos são de `docs/` e `.claude/agent-memory/`.
+- **Consequências:** o commit `test:` do TDD (testes vermelhos) não é barrado no commit, só no push. Nada precisa ser instalado na máquina além do Docker.
+
+## ADR-012 — CI que não gasta cota à toa
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (M3.1)
+- **Decisão:** no `push` para o `main`, `paths-ignore: ["docs/**", ".claude/agent-memory/**"]`; os PRs rodam sempre o CI completo. `concurrency` por ref com `cancel-in-progress: true`. O job obrigatório se chama `testes` (é o nome que a F0.3 protege).
+- **Consequências:** commits de rotina do PM e dos agentes não disparam o CI.
+
+## ADR-013 — LangGraph e LangChain no mesmo processo do CrewAI, com o CrewAI 1.15.50
+
+- **Data:** 2026-12-08 · **Status:** aceita (o operador pode vetar: é a atualização de uma dependência central) · **Decidiu:** arquiteto-senior (M3.1)
+- **Contexto:** sondagem de 2026-12-08: o `hitl-review-graph` v0.1.0 exige `mcp>=1.30`, e o `crewai==1.15.28` fixa `mcp~=1.28.1`; os dois não instalam juntos. O `crewai==1.15.50` aceita `mcp>=1.30,<2`, resolve com `langgraph 1.2.25` e `langchain-core 1.9.2`, e a suíte atual dá o mesmo resultado nas duas versões (77 de 78; a falha é da sondagem com o código só leitura).
+- **Decisão:** atualizar o `crewai` para 1.15.50 e fixar o `hitl-review-graph` pelo commit `a7b57771d2a23c68588b25c9e20ebc6c60f60aa8` (URL do arquivo do commit, sem `git` na imagem). Tudo no mesmo processo. Descartada a alternativa de um serviço separado para o gate.
+- **Consequências:** 162 linhas do `requirements.lock` mudam. O `crewai` 1.15.50 com provedor real ainda não foi exercitado (vai para o roteiro da L1.2). Detalhes em `docs/arquitetura.md`, seção 3.2.
+
+## ADR-014 — Pacote `security/` com fronteiras fixas
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (M3.1)
+- **Contexto:** o gate HITL e os guardrails precisam de um lugar único, testável e que o resto do código não contorne.
+- **Decisão:** todo código novo de segurança fica no pacote `security/`. Só `security/hitl_gate.py` importa `langgraph` e `review_graph`; só `security/guardrails.py` importa `langchain*`; só `server.py` importa `security/hitl_decisions.py` (a decisão humana). O pacote não importa `server`, `runtime`, `orchestration`, `brain` nem `harness`: recebe `emit` e o relógio por parâmetro. Os contratos são conferidos pelo `import-linter`, e o pacote, pelo `pyright` estrito.
+- **Consequências:** dois pontos de interceptação no código existente, cada um com uma única chamada: as ferramentas (`security.tool_policy.guard_tools`) e a fronteira do modelo (`runtime.ResponsesLLM.call`). As checagens estritas valem só para `security/`; o código do original não é reformatado.
+
+## ADR-015 — Contrato dos eventos de segurança, versão `seguranca/1`
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (M3.1)
+- **Decisão:** três tipos novos no envelope existente: `hitl_requested`, `hitl_decided` e `guardrail_blocked`, um status terminal novo de job, `blocked`, e o endpoint `POST /api/jobs/<jobId>/gates/<gateId>`. Os campos estão em `docs/arquitetura.md`, seção 4. Conteúdo bloqueado nunca vai cru no evento.
+- **Consequências:** M4.2, M4.3, M4.4, M5.1 a M5.4 e M6.2 seguem esse contrato. Uma mudança incompatível vira `seguranca/2` e um ADR novo.
+
+## ADR-016 — Gate HITL: a ação vira um diff sintético revisado pelo `hitl-review-graph`
+
+- **Data:** 2026-12-08 · **Status:** aceita (pausa e retomada confirmadas na sondagem de 2026-12-08; o registro do tipo `Diff` em `allowed_msgpack_modules` é o primeiro teste da M4.1) · **Decidiu:** arquiteto-senior (M3.1)
+- **Contexto:** o `hitl-review-graph` v0.1.0 revisa diffs de código; o nó `human_gate` chama `interrupt()` e o estado é salvo por `SqliteSaver`. O cliente decidiu usar o grafo como está, sem esperar a hitl-review-graph#19 (P7).
+- **Decisão:** a ação sensível (nome e argumentos) vira um diff sintético `+++ b/acao/<acao>.json`, e o adaptador chama `create_review_graph(checkpointer=SqliteSaver(...))` com `thread_id = "<runId>:<gateId>"`. A execução para no `interrupt`; a decisão humana retoma o mesmo thread com `Command(resume="approve"|"reject")`. O registro auditável (quem, quando, ação, decisão) é o evento `hitl_decided` do AgentSim, ligado ao checkpoint pelo `threadId`, porque o estado do grafo v0.1.0 não guarda quem nem quando. Quem decide é o usuário do login (ADR-005) ou `operador-local` sem login. Erro no gate = ação negada.
+- **Consequências:** o `hitl-review-graph` fica fixado por commit. Com um provedor de modelo, os nós de revisão poderão comentar a ação; sem provedor (padrão e CI), eles não fazem nada e só o gate humano age.
+
+## ADR-017 — Guardrails determinísticos em duas fronteiras, com falha fechada
+
+- **Data:** 2026-12-08 · **Status:** aceita (o `RunnableLambda` do `langchain-core` 1.9.2 rodou dentro do ambiente do CrewAI 1.15.50, sem modelo, na sondagem de 2026-12-08) · **Decidiu:** arquiteto-senior (M3.1)
+- **Contexto:** os agentes são do CrewAI, não da LangChain; o CI roda sem modelo real (P8).
+- **Decisão:** os guardrails são uma cadeia de `Runnable` do `langchain-core` (detectores determinísticos, por regra), chamada em dois pontos: a mensagem do usuário no início do job e cada entrada e saída do modelo em `runtime.ResponsesLLM.call`. O escopo de ferramentas é conferido no pedido de chamada do modelo e no envoltório das ferramentas. Exceção num detector = bloqueio. Os ataques de exemplo ficam num corpus versionado, usado pelos testes, pelo painel da M5.4 e pela bateria da M6.2.
+- **Consequências:** nenhum guardrail depende de modelo no CI. Um classificador por modelo, se vier, é opcional e fica fora do CI.
+
+## ADR-018 — Merge sempre por merge commit
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (M3.1)
+- **Decisão:** `gh pr merge --merge`, nunca squash nem rebase.
+- **Consequências:** a ordem dos commits (`test:` → `feat:`/`fix:` → `refactor:`) fica no histórico como prova do TDD.
