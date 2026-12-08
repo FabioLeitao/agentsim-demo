@@ -1,0 +1,1 @@
+- [PRs de testes de aceitação](pr_testes_aceitacao.md) — xfail que mascara configuração, decode forçado, visibilidade, guarda, memória do QA
