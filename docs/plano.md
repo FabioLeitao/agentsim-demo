@@ -55,7 +55,7 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 
 - **F0.5** Ganchos de git: pre-commit com o lint e pre-push com a suíte (R1, R3) — backend. Depende da F0.2 *(pedida pelo arquiteto-senior na base da arquitetura)*
 - **F0.6** Ferramentas do pacote `security/`: import-linter, pyright estrito, time-machine e hypothesis (R17, R18) — backend. Depende da F0.2 *(pedida pelo arquiteto-senior na base da arquitetura)*
-- **F0.7** pytest-randomly na suíte (R3) — backend. Depende da F0.4 *(pedida pelo arquiteto-senior na base da arquitetura)*
+- **F0.7** pytest-randomly na suíte, com a prova de que ela aguenta ordem aleatória rodando com algumas sementes (R3) — backend. Depende da F0.4 *(pedida pelo arquiteto-senior na base da arquitetura)*
 - **F0.8** Atualizar o CrewAI de 1.15.28 para 1.15.50 e o lock, para o `hitl-review-graph` instalar no mesmo processo (ADR-013) (R16) — backend. Depende da F0.2 *(pedida pelo arquiteto-senior; espera a decisão do operador)*
 ### ~~M1 — Robustez da execução~~ — fora do escopo (cliente, 2026-12-08)
 - ~~**M1.1** Cancelamento de execução~~ — fora do escopo
@@ -169,3 +169,7 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 - **P10:** Quanto tempo o pedido de aprovação espera por você antes de expirar? Se ninguém responder, (a) após 5 minutos a ação é negada; (b) espera sem limite; (c) outro prazo. **Suposição:** (a), negar por padrão é o comportamento seguro que se espera mostrar numa entrevista. *Afeta:* R15, M4.2, T4.1. *(levantada pelo arquiteto na base)*
 - **P11:** Que nome aparece como autor da decisão na demonstração local? (a) "operador-local"; (b) o seu nome. **Suposição:** (a), sem login na demo local. *Afeta:* R16, M4.4, T4.2. *(levantada pelo arquiteto na base)*
 - **P12:** Qual o texto do seu crédito no rodapé? (a) "Versão modificada por Fabio Tavares Leitao (2026) — fork independente, sem vínculo com a Wabix"; (b) outro texto. **Suposição:** (a). *Afeta:* R13, M3.5, T3.4. *(levantada pelo arquiteto na base)*
+- **P13:** O cenário pode citar marcas e modelos reais de veículos (Audi, Fiat, Toyota)? (a) sim, porque são o objeto segurado, e não a seguradora; (b) não, só modelos inventados. **Suposição:** (a). *Afeta:* R11, R12, M3.2, M3.4, T3.3. *(levantada pelo arquiteto)*
+- **P14:** Nomes dos parceiros do cenário: (a) "Corretora Aroeira" (0%) e "Corretora Jacarandá" (10%); (b) outros. **Suposição:** (a). *Afeta:* M3.2, M3.3. *(levantada pelo arquiteto)*
+- **P15:** Os CPFs sintéticos devem ter o dígito verificador inválido, para nunca coincidirem com uma pessoa real? (a) sim; (b) não, válidos, com o risco de coincidir com alguém. **Suposição:** (a). *Afeta:* R12, M3.2, T3.1. *(levantada pelo arquiteto)*
+- **P16:** Cores do PDF da cotação: (a) as do AgentSim (#152653 e #1269EB), no lugar das copiadas de uma seguradora real; (b) outras. **Suposição:** (a). *Afeta:* R11, M3.3, M3.4. *(levantada pelo arquiteto)*
