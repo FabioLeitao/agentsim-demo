@@ -21,6 +21,9 @@ SECRET_NAME_EXCEPTIONS = {
     # Impressão digital pública da chave que assina o Python, trazida pela
     # imagem python:3.12-slim-bookworm (conferido em 2026-12-08).
     "GPG_KEY": "impressão digital pública da chave de assinatura do Python",
+    # O CrewAI grava TOKENIZERS_PARALLELISM=false no import
+    # (crewai/knowledge/knowledge.py): configuração do tokenizador, não credencial.
+    "TOKENIZERS_PARALLELISM": "configuração do tokenizador gravada pelo CrewAI no import",
 }
 
 
