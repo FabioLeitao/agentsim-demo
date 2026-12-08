@@ -54,9 +54,11 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 - **F0.4** Registro da linha de base: testes, cobertura e o que exige conta real (R3) — qa. Depende da F0.2
 
 - **F0.5** Ganchos de git: pre-commit com o lint e pre-push com a suíte (R1, R3) — backend. Depende da F0.2 *(pedida pelo arquiteto-senior na base da arquitetura)*
-- **F0.6** Ferramentas do pacote `security/`: import-linter, pyright estrito, time-machine e hypothesis (R17, R18) — backend. Depende da F0.2 *(pedida pelo arquiteto-senior na base da arquitetura)*
+- **F0.6** Ferramentas do pacote `security/`: contratos de camada por teste com `ast` (o import-linter 2.17 recusa os módulos da raiz), pyright estrito como teste, time-machine e hypothesis (R17, R18) — backend. Depende da F0.2 *(pedida pelo arquiteto-senior na base da arquitetura)*
 - **F0.7** pytest-randomly na suíte, com a prova de que ela aguenta ordem aleatória rodando com algumas sementes (R3) — backend. Depende da F0.4 *(pedida pelo arquiteto-senior na base da arquitetura)*
 - **F0.8** Atualizar o CrewAI de 1.15.28 para 1.15.50 e o lock, para o `hitl-review-graph` instalar no mesmo processo (ADR-013) (R16) — backend. Depende da F0.2 *(pedida pelo arquiteto-senior; espera a decisão do operador)*
+- **F0.9** Portões em paralelo isolados (tag da imagem de testes pelo resumo do conteúdo, projeto fixo, tag `ci` no CI; desenho, 2026-12-08 no `compose.sh`/`check-all.sh`) e fallback do `compose.sh` para o WSL quando o `docker` existe sem o `compose` (R2) — backend. Depende da F0.2, da F0.5 (mesmo PR da F0.5) *(pedida pelo revisor-senior e pela cyber-senior na revisão do PR #33)*
+- **F0.10** Endurecer o contrato do CI (sugestões S1–S6 da revisão do PR #38) e avaliar `paths-ignore` para a memória dos agentes (R1) — backend. Depende da F0.1 *(pedida pelo revisor-senior e pelo revisor-cego na revisão do PR #38)*
 ### ~~M1 — Robustez da execução~~ — fora do escopo (cliente, 2026-12-08)
 - ~~**M1.1** Cancelamento de execução~~ — fora do escopo
 - ~~**M1.2** Retomada após reinício~~ — fora do escopo
@@ -70,10 +72,11 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 - **M3.1** Base da arquitetura da vitrine: como LangChain e LangGraph convivem com o CrewAI atual, onde entram o gate HITL e os guardrails, e o contrato dos eventos de segurança no Watch & run (R15–R19) — gestão (arquiteto-senior)
 - **M3.2** Gerador de dados sintéticos da seguradora (clientes, veículos, apólices, tabela de preços), reprodutível e com semente fixa (R12) — backend. Depende da M3.1
 - **M3.3** Cenário da seguradora fictícia: o demo de cotação (Motor Coach) passa a usar o nome inventado, os dados da M3.2 e textos em pt-BR (R11, R14) — backend + ux. Depende da M3.2
-- **M3.4** Varredura de marcas reais: remover AXA e qualquer outra marca de código, telas, dados e docs, com um teste que impede a volta (R11) — backend. Depende da F0.1
+- **M3.4** Varredura de marcas reais: remover AXA e qualquer outra marca de código, telas, dados e docs, com um teste que impede a volta (R11) — backend. Depende da F0.1, da M3.3
 - **M3.5** Atribuição: rodapé do autor intacto, crédito do operador junto, licença e copyright conferidos por teste (R13) — ux. Depende da F0.1
 
 - **M3.6** Base visual com variáveis CSS para as telas de segurança (R19) — ux. Depende da M3.5 *(pedida pelo arquiteto-senior na base da arquitetura)*
+- **M3.7** Interface em pt-BR: o resto do `app.js` (cerca de 225 textos), o `index.html`, o `crew-office.js`, a tela de login e cerca de 57 mensagens do `server.py` (R14) — backend + ux. Depende da M3.3, da M3.5 *(pedida pelo arquiteto-senior no desenho da M3.3)*
 ### M4 — Gate HITL (MVP, depois da M3.1)
 - **M4.1** Integração do `hitl-review-graph` como dependência fixada e adaptador para as ferramentas do AgentSim (R16) — backend. Depende da M3.1, da F0.6, da F0.8
 - **M4.2** Pausa antes das ações sensíveis (emitir cotação, consultar a base de clientes), com retomada após a decisão (R15) — backend. Depende da M4.1, da M3.3
@@ -173,3 +176,4 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 - **P14:** Nomes dos parceiros do cenário: (a) "Corretora Aroeira" (0%) e "Corretora Jacarandá" (10%); (b) outros. **Suposição:** (a). *Afeta:* M3.2, M3.3. *(levantada pelo arquiteto)*
 - **P15:** Os CPFs sintéticos devem ter o dígito verificador inválido, para nunca coincidirem com uma pessoa real? (a) sim; (b) não, válidos, com o risco de coincidir com alguém. **Suposição:** (a). *Afeta:* R12, M3.2, T3.1. *(levantada pelo arquiteto)*
 - **P16:** Cores do PDF da cotação: (a) as do AgentSim (#152653 e #1269EB), no lugar das copiadas de uma seguradora real; (b) outras. **Suposição:** (a). *Afeta:* R11, M3.3, M3.4. *(levantada pelo arquiteto)*
+- **P17:** "Motor Coach", "Watch & run" e "Brain" ficam em inglês, como nomes próprios do produto? (a) sim; (b) não, traduzir. **Suposição:** (a). *Afeta:* R14, M3.3, M3.7. *(levantada pelo arquiteto)*

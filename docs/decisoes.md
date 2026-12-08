@@ -169,3 +169,64 @@ As decisões ADR-001 a ADR-008 vêm do projeto original (WABIX AgentSim, de Feli
 - **Decisão:** a F0.2 entrega um `scripts/check-all.sh` mínimo em POSIX `sh`: `build` do serviço `testes` (pulado com `--no-build`), `ruff check .`, `node --check` em `static/*.js` e a suíte, todos pelo `scripts/compose.sh`, sem parar no primeiro erro depois do build. Ele confere a árvore (`git status --porcelain --untracked-files=all`, fora a `.claude`) e termina com `CHECK_ALL_SHA`, `CHECK_ALL_TREE` e `CHECK_ALL_EXIT`; sai com 0 (tudo certo e árvore limpa), 1 (algum passo falhou), 3 (passos certos, árvore suja) ou 2 (uso). O CI da F0.1 chama `scripts/check-all.sh --no-build` depois de carregar a imagem pelo Buildx. As 5 correções do `ruff` saem da F0.1 e entram na F0.2, para o portão sair com 0 já no PR que o cria.
 - **Alternativas descartadas:** deixar as correções na F0.1 (o PR da F0.2 não teria `CHECK_ALL_EXIT=0`); rodar o lint só nos arquivos alterados (baixa o rigor); incluir pyright, hadolint e shellcheck agora (fica para quando os achados herdados forem tratados).
 - **Consequências:** qualquer checagem nova do portão entra no `check-all.sh`, e o CI a herda sem mudar o workflow. O desenho da F0.1 foi revisado (D0.1-3 a D0.1-6).
+
+## ADR-024 — Imagem de testes identificada pelo conteúdo, com o nome de projeto fixo
+
+- **Data:** 2026-12-08 · **Status:** aceita (o caminho do WSL é premissa a confirmar) · **Decidiu:** arquiteto-senior (desenho da F0.9, a partir da revisão do PR #33)
+- **Contexto:** todos os `check-all.sh` usam o mesmo projeto `agentsim-test` e a mesma tag `agentsim-demo-test:local`. Dois portões em paralelo, com `requirements.lock`, `requirements-dev.lock` ou `Dockerfile` diferentes, podem rodar a suíte com a imagem que o outro acabou de construir. A cyber-senior achou também que um `docker` sem o subcomando `compose` nunca cai no `wsl`. Sondagem de 2026-12-08 no `podman-compose 1.3.0`: a interpolação `${VAR:-padrão}` no `image` funciona; com `network_mode: none`, nenhuma rede é criada; cada nome de projeto deixa um pod vazio (`pod_<projeto>`, estado `Created`); duas execuções simultâneas no mesmo projeto rodam e saem com 0, com o aviso `pod … already exists`.
+- **Decisão:** a tag é `deps-` mais os 12 primeiros hex do `git hash-object` da concatenação de `Dockerfile`, `requirements.lock` e `requirements-dev.lock`, calculada pelo `scripts/test-image-tag.sh`. `AGENTSIM_TEST_TAG` (validada) vence o cálculo: o CI fixa `ci`. O `compose.test.yaml` usa `agentsim-demo-test:${AGENTSIM_TEST_TAG:-local}`. O projeto continua `agentsim-test`. O `compose.sh` só escolhe o `docker` quando `docker compose version` dá certo, e repassa a tag ao `wsl` por `wsl env AGENTSIM_TEST_TAG=<tag>`.
+- **Alternativas descartadas:** nome de projeto e tag por execução (vaza um pod e uma imagem por rodada e reconstrói a cada vez); nome por branch ou por SHA (o mesmo vazamento, em menor escala, e não separa o que importa: as dependências); arquivo de override do compose gerado pelo portão (escreve no repositório durante o portão).
+- **Consequências:** portões com as mesmas dependências compartilham a imagem, o que é seguro, porque o conteúdo é o mesmo; portões com dependências diferentes nunca a compartilham. As imagens antigas ficam até alguém apagar. O caminho do `wsl` só fica confirmado quando alguém o rodar numa máquina Windows.
+
+## ADR-025 — Ganchos: lint no pre-commit, o portão inteiro no pre-push
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (desenho da F0.5)
+- **Contexto:** a ADR-011 definiu os ganchos antes de existir o `scripts/check-all.sh` (ADR-023), e o operador exige `CHECK_ALL_EXIT=0` no SHA exato antes de qualquer push. O pre-push recebe as refs pelo stdin, e um branch novo chega com o SHA remoto zerado.
+- **Decisão:** o pre-commit roda `build`, `ruff` e `node --check` no contêiner, menos quando todos os arquivos do índice são de `docs/` ou `.claude/agent-memory/`. O pre-push decide pelos arquivos dos commits que o remoto ainda não tem (`git log --name-only <sha> --not --remotes=<remoto>`). Uma ref com código exige que o SHA enviado seja o HEAD e roda o `check-all.sh` inteiro, saindo com o código dele. Uma lista vazia de arquivos nunca conta como "só documentação".
+- **Alternativas descartadas:** só a suíte no pre-push (fica sem a conferência da árvore e do lint que o operador exige); comparar com o `origin/main` (erra em branch que já existe no remoto); rodar o portão num SHA que não é o HEAD (exigiria trocar o branch do clone dentro do gancho).
+- **Consequências:** o push de código custa um portão (com o cache da imagem); o de documentação e memória continua sem Docker. Complementa a ADR-011.
+
+## ADR-026 — Contratos de camada num teste com `ast`; pyright estrito e perfil do hypothesis na suíte
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (desenho da F0.6)
+- **Contexto:** a arquitetura (seção 2) previa o `import-linter`, com a premissa de que ele aceitaria os módulos soltos da raiz. A sondagem de 2026-12-08 mostrou que:
+  - o `import-linter` 2.17 os recusa (`'server' is a module, not a package`). Com `root_packages = ["security"]` e `include_external_packages = true`, ele pega `security` importando `server`, `runtime` e `langgraph`, mas os contratos que partem dos módulos da raiz continuam fora do alcance dele;
+  - o `pyright` 1.1.414 do PyPI traz o próprio JavaScript e roda sem rede com o `node` da imagem; sem a pasta `security/`, sai com 0 e "0 errors";
+  - o `hypothesis` tenta gravar em `/src/.hypothesis`, que é só leitura, e avisa.
+- **Decisão:**
+  - um teste da suíte (`tests/test_camadas.py`) monta o grafo de importação com `ast` e confere os contratos C1 a C5 (seção 2), transitivos onde a regra é de fronteira;
+  - o `pyright==1.1.414` estrito, limitado a `security/` pelo `[tool.pyright]`, roda como teste da suíte, que confere também `filesAnalyzed >= 1`;
+  - a F0.6 cria o `security/__init__.py`;
+  - o `tests/conftest.py` carrega o perfil `agentsim` do `hypothesis` (`derandomize`, sem banco, sem `deadline`);
+  - o `time-machine` entra como dependência de teste.
+- **Alternativas descartadas:** `import-linter` para os contratos de `security` com o teste de `ast` para o resto (dois mecanismos para a mesma regra); pyright como passo do `check-all.sh` (muda o portão e o teste dele sem ganho, já que o portão roda a suíte).
+- **Consequências:** o portão, os ganchos e o CI herdam as regras sem mudar. Quem roda `pyright` na raiz para comparar o código herdado passa a ver só `security/`.
+
+## ADR-027 — Cenário da Seguradora Ipê: chaves do Brain em inglês, moeda pelo cabeçalho e `query_customers`
+
+- **Data:** 2026-12-08 · **Status:** aceita (P17 em aberto com o cliente) · **Decidiu:** arquiteto-senior (desenho da M3.3)
+- **Contexto:** a M3.3 passa o demo de cotação para a Seguradora Ipê, em reais e em pt-BR. O código lê os títulos e os cabeçalhos das tabelas do Brain. Os Brains já salvos em bancos locais usam `Annual base (EUR)`, e `rows()` levanta erro com cabeçalho desconhecido, o que derrubaria a lista de Brains. A tradução da tela inteira (cerca de 225 textos no `app.js` e 57 mensagens no `server.py`) não cabe na tarefa.
+- **Decisão:**
+  - os títulos e cabeçalhos que o código lê ficam em inglês, como chaves, e o texto corrido vai para pt-BR;
+  - a moeda vem do cabeçalho `Annual base (BRL)`, com o legado `(EUR)` aceito;
+  - o texto de dinheiro para gente sai de `brain.format_money`, e os campos JSON continuam com ponto e 2 casas;
+  - os nomes das funcionalidades ("Motor Coach", "Watch & run", "Brain") ficam em inglês;
+  - a consulta à base de clientes é a `query_customers(query)`, em `customer_base.py`, dada a um 5º agente do time de cotação, e os eventos dela levam só a consulta, o total e os IDs;
+  - o resto da tradução vira uma tarefa própria.
+- **Alternativas descartadas:**
+  - traduzir os cabeçalhos do Brain (quebraria os Brains salvos e os testes de aceitação da M3.4);
+  - gerar o Brain de preços em tempo de execução a partir do `pricing.json` (o arquivo versionado e editável continua sendo o exemplo, e o D3.3-1 garante a coerência);
+  - pôr a consulta nas ferramentas do Brain (não é conhecimento do Brain, e a ferramenta precisa de permissão própria para o escopo da M5.1).
+- **Consequências:** um banco antigo continua abrindo e mostra o exemplo antigo. A M4.2 põe `query_customers` atrás do gate com o payload `{"query"}`. A M5.3 trata o que o modelo repetir dos dados do cliente na resposta.
+
+## ADR-028 — Base visual por variáveis CSS, com os estados de segurança
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (desenho da M3.6)
+- **Contexto:** o `static/style.css` tem 87 cores hexadecimais diferentes e nenhuma variável. As telas da M4.3 e da M5.4 trazem estados novos (pendente, aprovado, rejeitado, expirado, bloqueado, mascarado).
+- **Decisão:**
+  - as 12 cores de base, as duas fontes e dois raios viram variáveis em `:root`, com os valores de hoje, e as ocorrências inteiras são trocadas por `var(--…)`;
+  - cores com transparência e as outras cores ficam como estão;
+  - entram as variáveis `--state-<estado>-fg|bg|border` dos seis estados, com contraste de pelo menos 4,5:1 no texto e 3:1 na borda, conferido por teste;
+  - um teste prova que, trocando cada variável pelo valor, o CSS volta a ser o de antes.
+- **Alternativas descartadas:** tokenizar todas as cores (tarefa grande, sem ganho para as telas novas); um framework de CSS (o frontend é JavaScript puro, sem build).
+- **Consequências:** tela nova usa só as variáveis e nunca usa a cor como único sinal de estado. O contraste herdado de `--color-muted` sobre `--color-bg` (4,49:1) fica registrado para a revisão de acessibilidade.
