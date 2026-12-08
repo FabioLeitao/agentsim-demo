@@ -1,0 +1,1 @@
+- [Ambiente de testes](project_ambiente_testes.md) — contêiner da F0.2, portão check-all.sh, remoto wabix sem push, lint pré-existente
