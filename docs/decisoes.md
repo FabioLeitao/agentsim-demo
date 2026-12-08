@@ -93,9 +93,9 @@ As decisões ADR-001 a ADR-008 vêm do projeto original (WABIX AgentSim, de Feli
 
 ## ADR-013 — LangGraph e LangChain no mesmo processo do CrewAI, com o CrewAI 1.15.50
 
-- **Data:** 2026-12-08 · **Status:** aceita (o operador pode vetar: é a atualização de uma dependência central) · **Decidiu:** arquiteto-senior (M3.1)
-- **Contexto:** sondagem de 2026-12-08: o `hitl-review-graph` v0.1.0 exige `mcp>=1.30`, e o `crewai==1.15.28` fixa `mcp~=1.28.1`; os dois não instalam juntos. O `crewai==1.15.50` aceita `mcp>=1.30,<2`, resolve com `langgraph 1.2.25` e `langchain-core 1.9.2`, e a suíte atual dá o mesmo resultado nas duas versões (77 de 78; a falha é da sondagem com o código só leitura).
-- **Decisão:** atualizar o `crewai` para 1.15.50 e fixar o `hitl-review-graph` pelo commit `a7b57771d2a23c68588b25c9e20ebc6c60f60aa8` (URL do arquivo do commit, sem `git` na imagem). Tudo no mesmo processo. Descartada a alternativa de um serviço separado para o gate.
+- **Data:** 2026-12-08 · **Status:** proposta, aguardando o operador (atualização de uma dependência central) · **Propôs:** arquiteto-senior (M3.1)
+- **Contexto:** sondagem de 2026-12-08: o `hitl-review-graph` v0.1.0 exige `mcp>=1.30`, e o `crewai==1.15.28` fixa `mcp~=1.28.1`; os dois não instalam juntos. O `crewai==1.15.50` aceita `mcp>=1.30,<2`, resolve com `langgraph 1.2.25` e `langchain-core 1.9.2`, e a suíte atual dá o mesmo resultado nas duas versões (77 de 78; a falha é da sondagem com o código só leitura). A sondagem incluiu `langchain>=1,<2`, que a decisão exclui.
+- **Decisão proposta:** atualizar o `crewai` para 1.15.50 e fixar o `hitl-review-graph` pelo commit `a7b57771d2a23c68588b25c9e20ebc6c60f60aa8` (URL do arquivo do commit, sem `git` na imagem). Tudo no mesmo processo. Descartada a alternativa de um serviço separado para o gate.
 - **Consequências:** 162 linhas do `requirements.lock` mudam. O `crewai` 1.15.50 com provedor real ainda não foi exercitado (vai para o roteiro da L1.2). Detalhes em `docs/arquitetura.md`, seção 3.2.
 
 ## ADR-014 — Pacote `security/` com fronteiras fixas
@@ -115,7 +115,7 @@ As decisões ADR-001 a ADR-008 vêm do projeto original (WABIX AgentSim, de Feli
 
 - **Data:** 2026-12-08 · **Status:** aceita (pausa e retomada confirmadas na sondagem de 2026-12-08; o registro do tipo `Diff` em `allowed_msgpack_modules` é o primeiro teste da M4.1) · **Decidiu:** arquiteto-senior (M3.1)
 - **Contexto:** o `hitl-review-graph` v0.1.0 revisa diffs de código; o nó `human_gate` chama `interrupt()` e o estado é salvo por `SqliteSaver`. O cliente decidiu usar o grafo como está, sem esperar a hitl-review-graph#19 (P7).
-- **Decisão:** a ação sensível (nome e argumentos) vira um diff sintético `+++ b/acao/<acao>.json`, e o adaptador chama `create_review_graph(checkpointer=SqliteSaver(...))` com `thread_id = "<runId>:<gateId>"`. A execução para no `interrupt`; a decisão humana retoma o mesmo thread com `Command(resume="approve"|"reject")`. O registro auditável (quem, quando, ação, decisão) é o evento `hitl_decided` do AgentSim, ligado ao checkpoint pelo `threadId`, porque o estado do grafo v0.1.0 não guarda quem nem quando. Quem decide é o usuário do login (ADR-005) ou `operador-local` sem login. Erro no gate = ação negada.
+- **Decisão:** a ação sensível (nome e argumentos) vira um diff sintético `+++ b/acao/<acao>.json`, e o adaptador chama `create_review_graph(checkpointer=SqliteSaver(...))` com `thread_id = "<runId>:<gateId>"`. A execução para no `interrupt`; a decisão humana retoma o mesmo thread com `Command(resume="approve"|"reject")`. O registro auditável (quem, quando, ação, decisão) é o evento `hitl_decided` do AgentSim, ligado ao checkpoint pelo `threadId`, porque o estado do grafo v0.1.0 não guarda quem nem quando. Quem decide é o usuário do login (ADR-005) ou `operador-local` sem login (suposição; pergunta ao cliente). O que o humano vê e assina é o payload da ação, montado por um provedor que a camada de execução passa ao gate, porque as ferramentas sensíveis podem não ter argumentos (`publish_quote()`). Erro no gate = ação negada.
 - **Consequências:** o `hitl-review-graph` fica fixado por commit. Com um provedor de modelo, os nós de revisão poderão comentar a ação; sem provedor (padrão e CI), eles não fazem nada e só o gate humano age.
 
 ## ADR-017 — Guardrails determinísticos em duas fronteiras, com falha fechada

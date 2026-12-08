@@ -49,7 +49,7 @@ Regras:
 - **Os `guardrail=` de tarefa do CrewAI** (`pdf_result_guardrail`, `image_result_guardrail`) validam o resultado da tarefa; não são guardrails de segurança e continuam onde estão. Eles precisam aceitar uma ação negada pelo humano como resultado válido (seção 3.3).
 - **Pastas:** código de aplicação na raiz (como no original), `security/` como pacote, `static/` para o frontend, `tests/` para os testes do dev, `tests/aceitacao/` para os do QA, `scripts/` para scripts de operação, `docs/` para gestão e desenho, `KnowledgeBase/` para a documentação herdada (não editar, exceto o `STATUS.md` quando a M3.4 pedir).
 
-**Como se garante:** `import-linter`, com estes contratos no `pyproject.toml` (pedido de tarefa, seção 8):
+**Como se garante:** `import-linter`, com estes contratos no `pyproject.toml` (pedido de tarefa, seção 8). Premissa a confirmar no primeiro teste dessa tarefa: o `import-linter` aceita os módulos soltos da raiz (`server`, `runtime`…) como `root_packages`; se não aceitar, os contratos que citam esses módulos viram um teste próprio que lê os `import` com `ast`.
 - `forbidden`: `security` não importa `server`, `runtime`, `orchestration`, `brain`, `harness`, `external_mcp`, `native_images`, `artifact_history`;
 - `forbidden`: `runtime`, `orchestration`, `brain`, `harness`, `external_mcp`, `native_images`, `artifact_history`, `execution_context` não importam `security.hitl_decisions`;
 - `forbidden`: nenhum módulo fora de `security.hitl_gate` importa `langgraph` ou `review_graph`, e nenhum fora de `security.guardrails` importa `langchain` ou `langchain_core` (contratos por módulo, com a lista dos módulos da raiz).
@@ -71,12 +71,12 @@ Nenhum agente vira agente LangChain e nenhum fluxo de agentes vira grafo LangGra
 Sondagem num contêiner `python:3.12-slim-bookworm`, com o código montado só leitura e `uv pip compile --universal` (o mesmo modo do `requirements.lock`):
 
 1. **Com o `crewai==1.15.28` atual não dá:** o `hitl-review-graph` v0.1.0 (commit `a7b57771d2a23c68588b25c9e20ebc6c60f60aa8`) exige `mcp>=1.30`, e o `crewai==1.15.28` fixa `mcp~=1.28.1`. O resolvedor não acha solução.
-2. **Com o `crewai==1.15.50`** (mesma série 1.15, aceita `mcp>=1.30,<2`), a resolução fecha: `crewai 1.15.50`, `mcp 1.30.0`, `langgraph 1.2.25`, `langgraph-checkpoint-sqlite 3.1.3`, `langchain 1.5.2`, `langchain-core 1.9.2`, `openai 2.54.0`, `pydantic 2.12.5`; 162 linhas do lock mudam.
+2. **Com o `crewai==1.15.50`** (mesma série 1.15, aceita `mcp>=1.30,<2`), a resolução fecha: `crewai 1.15.50`, `mcp 1.30.0`, `langgraph 1.2.25`, `langgraph-checkpoint-sqlite 3.1.3`, `langchain-core 1.9.2`, `openai 2.54.0`, `pydantic 2.12.5`. A sondagem incluiu também `langchain>=1,<2` (que a base depois exclui, item 5); as versões e as 162 linhas que mudaram no lock são desse conjunto, e o lock final, sem o `langchain`, muda um pouco menos.
 3. **A suíte atual com o `crewai==1.15.50`:** 77 de 78 passaram, o mesmo resultado do `crewai==1.15.28` na mesma sondagem. A única falha (`test_site_access.py::...::test_remote_native_login_uses_device_flow_and_returns_code`) é da sondagem, não da versão: o teste grava em `<repositório>/.local/image-runtime`, e o código estava montado só leitura (`OSError: [Errno 30] Read-only file system: '/src/.local'`). A F0.2 corrige o isolamento desse teste.
 4. **O gate funciona no mesmo processo do CrewAI:** `create_review_graph(checkpointer=SqliteSaver(...))` sem provedor de modelo para no `human_gate` (`next: ('human_gate',)`) e retoma com `Command(resume="approve")` ou `Command(resume="reject")` a partir de **outra instância** do grafo sobre o mesmo SQLite (o caso real: o pedido nasce na thread do job e a decisão chega pela thread do HTTP). O LangGraph avisa que desserializar `review_graph.state.Diff` do checkpoint "será bloqueado numa versão futura": o adaptador registra o tipo em `allowed_msgpack_modules` (primeiro teste da M4.1), e o `langgraph` fica fixado no lock.
 5. **A primitiva LangChain roda fora de um agente LangChain:** `langchain_core.runnables.RunnableLambda` funciona chamada do código do CrewAI, sem modelo e de forma determinística. O `PIIMiddleware` da `langchain` 1.x existe, mas é middleware de agente (`before_model`/`after_model` do `create_agent`) e os detectores dele ficam num módulo privado (`langchain.agents.middleware._redaction`); não dependemos deles. O pacote `langchain` não entra nas dependências; só o `langchain-core`, que já vem com o `hitl-review-graph`.
 
-**Decisão (ADR-013):** atualizar o `crewai` de 1.15.28 para 1.15.50 (mesma série) e regenerar o `requirements.lock` com o `hitl-review-graph` fixado. LangGraph, LangChain e CrewAI rodam no mesmo processo. A alternativa, um serviço separado só com o `hitl-review-graph` falando HTTP com o AgentSim, fica registrada e descartada: dobra o compose, os testes e as falhas possíveis para resolver um conflito que a atualização resolve. Risco: a suíte roda com LLM roteirizado; o `crewai` 1.15.50 com um provedor real ainda não foi exercitado, e isso entra no roteiro da L1.2.
+**Decisão proposta (ADR-013), aguardando o operador:** atualizar o `crewai` de 1.15.28 para 1.15.50 (mesma série) e regenerar o `requirements.lock` com o `hitl-review-graph` fixado. LangGraph, LangChain e CrewAI rodam no mesmo processo. A alternativa, um serviço separado só com o `hitl-review-graph` falando HTTP com o AgentSim, fica registrada e descartada: dobra o compose, os testes e as falhas possíveis para resolver um conflito que a atualização resolve. Risco: a suíte roda com LLM roteirizado; o `crewai` 1.15.50 com um provedor real ainda não foi exercitado, e isso entra no roteiro da L1.2.
 
 **Fixação do `hitl-review-graph`:** por URL do arquivo do commit, sem `git` na imagem: `hitl-review-graph @ https://github.com/FabioLeitao/hitl-review-graph/archive/a7b57771d2a23c68588b25c9e20ebc6c60f60aa8.tar.gz` no `requirements.txt`, e o lock regenerado com `uv pip compile requirements.txt --python-version 3.12 --universal -o requirements.lock`. Quando a hitl-review-graph#19 sair numa versão nova, a troca é um commit que muda só essa linha e o lock (P7).
 
@@ -98,7 +98,9 @@ envoltório: aprovado → roda a ferramenta original; rejeitado ou expirado → 
 
 Regras:
 - **Ações sensíveis** ficam num registro declarativo, `security/policy.py` (`SENSITIVE_ACTIONS`: nome da ferramenta → rótulo em pt-BR). Hoje: `publish_quote` → "Emitir cotação" (P9). A ferramenta de consulta à base de clientes nasce na M3.2/M3.3; o nome provisório é `query_customers` → "Consultar a base de clientes", e o desenho da M3.3 confirma o nome.
-- **Nada roda antes da decisão:** a ferramenta original só é chamada depois de `approved`.
+- **O que o humano vê e assina (o payload da ação):** as ferramentas sensíveis podem não ter argumentos (`publish_quote()` lê a cotação de `config["quoteProgress"]`). Por isso o payload é `{"arguments": <kwargs da chamada>, "context": <dados da ação>}`, e os dados da ação vêm de um **provedor de payload** que a camada de execução passa no `ctx` de `guard_tools` (`ctx.action_payload(acao, kwargs) -> dict`), porque `security/` não importa `brain` nem `runtime`. Para `publish_quote`, o provedor (em `runtime`/`brain`) devolve o veículo, o parceiro, o total, a moeda, a fórmula e a revisão do Brain; para a consulta à base de clientes, o filtro pedido. O evento `hitl_requested` mostra esse payload com máscara, e o `argsDigest` é calculado sobre ele sem máscara.
+- **Pré-condição:** se a ação ainda não pode acontecer (ex.: nenhuma cotação calculada), o provedor levanta `ActionUnavailable("<motivo>")`; o envoltório devolve o motivo ao agente **sem abrir gate e sem chamar a ferramenta**.
+- **Nada roda antes da decisão, e roda o que foi aprovado:** a ferramenta original só é chamada depois de `approved`, e só se o payload recalculado na hora de executar tiver o mesmo `argsDigest` aprovado; se mudou, a ação é negada (`reason`: "Os dados da ação mudaram depois da aprovação").
 - **Rejeição não derruba a execução:** o envoltório devolve ao agente "Ação negada pelo revisor humano: <motivo>. Não tente de novo; informe o usuário." O job termina `completed`. Os validadores de resultado (`pdf_result_guardrail`) aceitam como válido um resultado cuja ação foi negada no mesmo job.
 - **Idempotência:** no mesmo job, a mesma ação com o mesmo `argsDigest` já rejeitada ou expirada devolve a mesma negativa, sem abrir outro gate.
 - **Prazo:** suposição adotada, 300 s; ao expirar, a ação é negada com o motivo "prazo esgotado" (decisão `expired`). O prazo é configurável por `AGENTSIM_HITL_TIMEOUT_SECONDS`. Pergunta em aberto ao cliente (seção 14).
@@ -106,7 +108,7 @@ Regras:
 - **A pausa não muda o status do job:** ele continua `running`; o laço do SSE não muda, porque o evento novo já muda a assinatura `(status, len(events))`.
 - **Falha fechada:** exceção no adaptador, no grafo ou no checkpoint = ação negada, com `hitl_decided` `decision: "rejected"`, `decidedBy: "sistema"` e o motivo.
 - **Reinício:** um gate pendente quando o servidor cai morre com o job (`recover_jobs` já marca `interrupted`). Nada é retomado (P2, fora do MVP).
-- **Quem decide:** o `username` da sessão de `site_access` quando há `AGENTSIM_LOGIN_FILE`; sem login, `operador-local` (ADR-016).
+- **Quem decide:** o `username` da sessão de `site_access` quando há `AGENTSIM_LOGIN_FILE`; sem login (o caso da demo local), `operador-local` (ADR-016). Como isso aparece na tela, é pergunta ao cliente (seção 14).
 - **Checkpoint:** `.local/hitl.sqlite` (mesma pasta protegida do banco), uma conexão por gate, `check_same_thread=False`.
 
 ### 3.4 Guardrails (R17, R18)
@@ -130,8 +132,8 @@ O envelope não muda (ADR-006): `{"type", "data", "time", "sequence"}`. Os tipos
 | `action` | str | nome da ferramenta (`publish_quote`) |
 | `actionLabel` | str | rótulo pt-BR (`"Emitir cotação"`) |
 | `agentId`, `agent` | str | quem pediu |
-| `arguments` | objeto | argumentos com a máscara da seção 4.4 |
-| `argsDigest` | str | 16 primeiros hex do SHA-256 do JSON canônico (`sort_keys`, sem espaços) dos argumentos **sem** máscara |
+| `arguments` | objeto | o payload da ação (`{"arguments", "context"}`, seção 3.3) com a máscara da seção 4.4 |
+| `argsDigest` | str | 16 primeiros hex do SHA-256 do JSON canônico (`sort_keys`, sem espaços) do payload **sem** máscara |
 | `expiresAt` | float | epoch em segundos |
 | `reviewer` | str | `"hitl-review-graph@a7b5777"` |
 
@@ -267,7 +269,7 @@ Os testes existentes (estilo `unittest`) ficam como estão; testes novos podem s
 
 - `scripts/compose.sh` (F0.2) roda `docker compose "$@"` quando o comando `docker` existe e, senão, `wsl docker compose "$@"`. Todo comando de Docker deste documento, do README e dos ganchos passa por ele, sempre com `-p <nome>` explícito (o WSL não repassa variáveis de ambiente).
 - O `compose.yaml` de produção não muda; os testes usam `compose.test.yaml`.
-- Nesta máquina de desenvolvimento o `docker` é o Podman sem root com `userns=keep-id`: o contêiner roda com o UID do usuário. A imagem de testes não pode depender de rodar como root.
+- O `docker` pode ser o Podman sem root (com `podman-compose` atrás do `docker compose`), em que o contêiner roda com o UID do usuário. A imagem de testes não pode depender de rodar como root nem de um UID fixo.
 
 ## 10. Ganchos de git
 
@@ -304,10 +306,12 @@ Sempre merge commit (`gh pr merge --merge`), nunca squash nem rebase (ADR-018).
 2. **Ganchos de git** (`.githooks/pre-commit` e `pre-push` pelo `scripts/compose.sh`, seção 10) — backend, depois da F0.2.
 3. **Ferramentas de qualidade do pacote `security/`** (`import-linter` com os contratos da seção 2, `pyright` estrito em `security/`, `time-machine`, `hypothesis`) — backend, depois da F0.1 e antes da M4.1 e da M5.1.
 4. **`pytest-randomly`** — qa ou backend, depois da F0.4.
-5. **Atualização do CrewAI e do lock** (ADR-013), pré-requisito da M4.1 e da M5.2 — backend, depois da F0.1; ou dentro da M4.1, se o project-manager preferir.
+5. **Atualização do CrewAI e do lock** (ADR-013), só se o operador aprovar; pré-requisito da M4.1 e da M5.2 — backend, depois da F0.1; ou dentro da M4.1, se o project-manager preferir.
 6. **Base visual** (variáveis CSS em `:root` para cores, fonte e espaçamento, com os estados de segurança) — ux, antes da M4.3 e da M5.4.
 
 **Perguntas em aberto (para o cliente, pelo project-manager):**
+- **Quem aparece como autor da decisão HITL na demo local:** suposição `operador-local` (sem login). Alternativa: pedir um nome ao aprovar, ou ligar o login da ADR-005 na demo.
+- **Atualização do CrewAI (ADR-013):** decisão do operador (dependência central). Se vetar, a alternativa é o serviço separado para o gate, com mais um contêiner e um contrato HTTP.
 - **Prazo do gate HITL:** suposição de 300 s, com a ação negada ao expirar. Se o cliente quiser esperar sem prazo, o envoltório espera até o fim do orçamento do agente, e o `expired` só aparece quando o job acaba.
 - **Texto do crédito do operador** (M3.5): suposição no desenho da M3.5.
 

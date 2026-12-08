@@ -6,8 +6,9 @@ metadata:
 ---
 Achados da sondagem da base (M3.1, 2026-12-08), que não estão óbvios no código:
 
-- `hitl-review-graph` v0.1.0 exige `mcp>=1.30`; `crewai==1.15.28` fixa `mcp~=1.28.1` → não instalam juntos. Resolvido pela ADR-013 (crewai 1.15.50). Se alguém propor fixar o crewai de volta, o gate quebra.
+- `hitl-review-graph` v0.1.0 exige `mcp>=1.30`; `crewai==1.15.28` fixa `mcp~=1.28.1` → não instalam juntos. Proposta da ADR-013: crewai 1.15.50 (aguarda o operador; alternativa: gate em serviço separado). Com o crewai 1.15.28 o gate não instala.
 - O `hitl-review-graph` é um grafo de revisão de **diff**, não um gate de ação genérico: a ação vira diff sintético (ADR-016). O `interrupt` tem texto fixo e o estado não guarda quem/quando → o registro auditável é o evento do AgentSim.
+- `publish_quote()`/`calculate_quote()` não têm argumentos (leem `config`): sem o provedor de payload, o gate mostraria `{}`. Erro que quase passou na primeira versão da base.
 - LangGraph 1.2.x avisa que desserializar `review_graph.state.Diff` do checkpoint será bloqueado no futuro → `allowed_msgpack_modules` (M4.1).
 - Um teste (`test_remote_native_login_uses_device_flow_and_returns_code`) grava em `<repo>/.local/` → falha com código só leitura (F0.2 corrige).
 - O `ruff` acha 5 erros no código herdado (F0.1 corrige; não ampliar ignore).
