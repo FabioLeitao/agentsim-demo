@@ -233,7 +233,7 @@ Os testes existentes (estilo `unittest`) ficam como estão; testes novos podem s
 - **Aleatoriedade:** `random.Random(semente)` explícito; nunca o `random` global no código novo.
 - **Rede:** nenhuma chamada real. O contêiner de testes roda com `network_mode: none`; servidores de fixture escutam em `127.0.0.1` dentro do próprio contêiner.
 - **Banco:** um arquivo SQLite temporário por teste; o checkpoint do gate também.
-- **Ordem:** os testes não dependem da ordem; o `pytest-randomly` passa a valer depois da linha de base (F0.4) mostrar que a suíte atual aguenta ordem aleatória. A semente sai no cabeçalho e reproduz com `-p randomly -p "randomly_seed=<n>"`.
+- **Ordem:** os testes não dependem da ordem; o `pytest-randomly` passa a valer na F0.7, que primeiro roda a suíte com algumas sementes e corrige o que depender da ordem (a F0.4 só registra a linha de base). A semente sai no cabeçalho e reproduz com `--randomly-seed=<n>`.
 - **Guardrails:** sem modelo (ADR-017); o corpus versionado é a entrada dos testes.
 
 ### 7.4 Testes de aceitação
@@ -256,7 +256,8 @@ Os testes existentes (estilo `unittest`) ficam como estão; testes novos podem s
 | `node --check static/*.js` | sintaxe do frontend (já era a checagem do original); o Node já está na imagem | F0.1 |
 | `time-machine` | relógio onde a injeção não alcança | pedido (seção 14) |
 | `hypothesis` | guardrails: variações de ataque (caixa, acentos, espaços, Unicode) e perguntas legítimas que não podem ser bloqueadas | pedido |
-| `pytest-randomly` | ordem aleatória | pedido, depois da F0.4 |
+| `pytest-randomly` | ordem aleatória | F0.7 |
+| `coverage` | medir a cobertura da linha de base (manual, sem mínimo no CI; ADR-019) | F0.4 |
 | `import-linter` | contratos de camada da seção 2 | pedido |
 | `pyright` estrito, só em `security/` | tipos do código novo de segurança; o código herdado não entra | pedido |
 | `mutmut` | mutação à mão, só em `security/`, no clone (mutar, rodar, `git checkout -- <arquivo>`) | sob demanda do revisor |

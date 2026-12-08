@@ -130,3 +130,10 @@ As decisões ADR-001 a ADR-008 vêm do projeto original (WABIX AgentSim, de Feli
 - **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (M3.1)
 - **Decisão:** `gh pr merge --merge`, nunca squash nem rebase.
 - **Consequências:** a ordem dos commits (`test:` → `feat:`/`fix:` → `refactor:`) fica no histórico como prova do TDD.
+
+## ADR-019 — Piso do número de testes conferido pela própria suíte
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (F0.4)
+- **Contexto:** o T0.3 pede que o número de testes do `main` não caia. O CI (F0.1) só informa a contagem; uma regra no workflow ficaria fora do pre-push e da máquina do dev. Com o `-q` do `addopts`, `pytest --collect-only -q` não imprime o total.
+- **Decisão:** o piso fica em `tests/linha_de_base.json` (`testsCollected`) e é conferido por `tests/test_linha_de_base.py`, que conta os testes num subprocesso com `pytest.main` e um contador no gancho `pytest_collection_finish`, independente de como a suíte de fora foi chamada. Baixar o piso exige mudar o arquivo no PR, com o motivo. A cobertura é medida com o `coverage` (no `requirements-dev.lock`) e registrada em `docs/linha-de-base.md`, sem mínimo exigido.
+- **Consequências:** a regra vale no CI, no pre-push e na máquina, sem mudar o workflow. Cada execução da suíte coleta duas vezes (poucos segundos a mais).
