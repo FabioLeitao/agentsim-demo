@@ -1,0 +1,23 @@
+# Contêiner de testes (F0.2, ADR-010): sem rede, código só leitura, só credenciais falsas.
+# Uso: scripts/compose.sh -p agentsim-test -f compose.test.yaml run --rm testes
+services:
+  testes:
+    build: {context: ., target: test}
+    image: agentsim-demo-test:local
+    network_mode: none
+    working_dir: /src
+    volumes: ["./:/src:ro"]
+    tmpfs: ["/tmp"]
+    environment:
+      AGENTSIM_TEST_CONTAINER: "1"
+      OPENAI_API_KEY: sk-test-fake
+      AGENTSIM_DB: /tmp/agentsim-test.db
+      HOME: /tmp/home
+      TMPDIR: /tmp
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTEST_ADDOPTS: "-p no:cacheprovider"
+      RUFF_CACHE_DIR: /tmp/.ruff_cache
+      CREWAI_DISABLE_TELEMETRY: "true"
+      OTEL_SDK_DISABLED: "true"
+      BROWSER_PATH: /usr/bin/chromium
+    command: ["python", "-m", "pytest"]

@@ -1,0 +1,4 @@
+# Ferramentas de teste e lint (só no estágio `test` do Dockerfile).
+# Lock: uv pip compile requirements-dev.txt -c requirements.lock --python-version 3.12 --universal -o requirements-dev.lock
+pytest>=8.3,<9
+ruff>=0.8,<1

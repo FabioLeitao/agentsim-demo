@@ -1,6 +1,6 @@
 FROM node:22-bookworm-slim AS codex
 RUN npm install -g @openai/codex@0.167.0
-FROM python:3.12-slim-bookworm
+FROM python:3.12-slim-bookworm AS base
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 AGENTSIM_BIND=0.0.0.0 AGENTSIM_DB=/app/.local/agentsim.db HOME=/app/.local BROWSER_PATH=/usr/bin/chromium
 RUN apt-get update && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 chromium fonts-dejavu-core ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY --from=codex /usr/local/lib/node_modules /usr/local/lib/node_modules
@@ -9,6 +9,14 @@ RUN ln -s /usr/local/lib/node_modules/@openai/codex/bin/codex.js /usr/local/bin/
 WORKDIR /app
 COPY requirements.lock .
 RUN pip install -r requirements.lock
+
+# Testes e lint (compose.test.yaml): o código chega pelo volume, só leitura.
+FROM base AS test
+COPY requirements-dev.lock .
+RUN pip install -r requirements-dev.lock
+
+# Produção: continua sendo o último estágio, o alvo padrão do `docker build`.
+FROM base AS app
 COPY . .
 RUN useradd -u 10001 -d /app/.local -M agentsim && mkdir -p /app/.local && chown agentsim:agentsim /app/.local
 USER agentsim
