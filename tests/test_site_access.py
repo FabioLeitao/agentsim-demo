@@ -105,4 +105,5 @@ class SiteAccessTests(unittest.TestCase):
                 path.write_text(json.dumps(users[0]))
                 self.assertTrue(site_access.login('owner', 'fixture-shared-password'))
                 path.write_text(json.dumps({'users': [users[0], users[0]]}))
-                with self.assertRaises(ValueError): site_access.config()
+                with self.assertRaises(ValueError):
+                    site_access.config()
