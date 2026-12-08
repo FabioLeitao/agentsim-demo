@@ -13,4 +13,6 @@ Testes e lint rodam só no contêiner `testes` do `compose.test.yaml` (F0.2, ADR
 - O `main` local rastreia o remoto `wabix` (sem push). Branch a partir de `origin/main` e PR sempre com `--repo FabioLeitao/agentsim-demo`.
 - O portão é `scripts/check-all.sh` (ADR-023): roda na árvore limpa, depois de commitar tudo (inclusive a memória), e as três linhas `CHECK_ALL_*` vão para o corpo do PR. A `.claude` fica fora da conferência da árvore.
 - O `ruff check .` do `main` sai com 0 desde a F0.2; erro novo de `ruff` é falha nova. Os 4 `reportOperatorIssue` do pyright em `tests/test_site_access.py` e os 3 achados do hadolint no `Dockerfile` são pré-existentes (nomear, não esconder).
+- O CI (F0.1, `.github/workflows/ci.yml`) chama o mesmo `check-all.sh --no-build`; o contrato do workflow é conferido por `tests/test_ci_workflow.py`. Ao trocar o SHA de uma ação, resolva a tag para o commit (`gh api repos/<ação>/git/ref/tags/<tag>`, tipo `commit`) e mantenha a versão no comentário.
+- Prova do T0.1 é só local (ordem do operador): teste quebrado sem commit, `check-all` e `pytest` vermelhos; nunca push vermelho.
 - `tests/conftest.py` já aponta o `auth.LOCAL` para `tmp_path` em todo teste (D0.2-10); teste novo não precisa do `patch` próprio, e nunca deve abrir `/src/.env`, `/src/.local`, `/src/data` nem `/src/secrets`.
