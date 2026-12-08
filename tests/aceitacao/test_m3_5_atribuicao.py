@@ -97,28 +97,24 @@ def _confere_rodape(base, caminho):
 
 
 @pytest.mark.aceitacao
-@pendente
 def test_A3_5_1_rodape_da_aplicacao(servidor_aceitacao):
     """A3.5-1: em `/`, o rodapé mostra as três linhas, nessa ordem."""
     _confere_rodape(servidor_aceitacao, "/")
 
 
 @pytest.mark.aceitacao
-@pendente
 def test_A3_5_2_rodape_do_login(servidor_aceitacao):
     """A3.5-2: em `/login`, o rodapé mostra as três linhas, nessa ordem."""
     _confere_rodape(servidor_aceitacao, "/login")
 
 
 @pytest.mark.aceitacao
-@pendente
 def test_A3_5_3_rodape_do_mapa_da_arquitetura(servidor_aceitacao):
     """A3.5-3: em `/architecture.html`, o rodapé mostra as três linhas, nessa ordem."""
     _confere_rodape(servidor_aceitacao, "/architecture.html")
 
 
 @pytest.mark.aceitacao
-@pendente
 def test_A3_5_4_rodape_do_retorno_oauth_com_erro(servidor_aceitacao):
     """A3.5-4: `/auth/callback` com parâmetros inválidos mostra as três linhas, nessa ordem."""
     _confere_rodape(servidor_aceitacao, "/auth/callback?state=x&code=y")
