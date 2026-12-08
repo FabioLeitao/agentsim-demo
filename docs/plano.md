@@ -105,7 +105,7 @@ A demonstração é local, com o código público no GitHub (P1, respondida). N�
 ## Testes
 
 ### F0
-- **T0.1** Um PR com um teste quebrado deixa o CI vermelho e o merge bloqueado (R1)
+- **T0.1** A proteção do `main`, lida pela API (`gh api repos/FabioLeitao/agentsim-demo/branches/main/protection`), exige o check do CI; um teste quebrado só localmente (sem commit nem push) deixa o `check-all` e o `pytest` vermelhos (R1) *(operador, 2026-12-08: nunca push vermelho de propósito)*
 - **T0.2** A suíte inteira passa no contêiner, sem rede de provedor nem credencial (R2, R3)
 - **T0.3** O número de testes do `main` não cai em relação à linha de base (R3)
 
