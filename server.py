@@ -462,9 +462,10 @@ class Handler(BaseHTTPRequestHandler):
                 "<!doctype html><title>WABIX AgentSim</title><p>"
                 + __import__("html").escape(message)
                 + '</p><a href="/">Return to AgentSim</a>'
+                + '<footer data-attribution="agentsim-license" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;width:100%;box-sizing:border-box;margin-top:24px;padding:12px 24px;border-top:1px solid #e5eaf2;background:#fff;color:#657493;font:12px/1.5 system-ui,sans-serif;text-align:center"><span>Created in 2026 by Felippe da Silva Ferrão - <a href="mailto:felippeferrao@wabix.net" style="color:inherit">felippeferrao@wabix.net</a></span> <strong style="color:#152653">Powered By Wabix</strong> <span lang="pt-BR">Versão modificada por Fabio Tavares Leitao (2026) — fork independente, sem vínculo com a Wabix</span></footer>'
             ).encode()
             self.send_response(200)
-            self.send_header("Content-Type", "text/html")
+            self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
             self.wfile.write(raw)
             return
