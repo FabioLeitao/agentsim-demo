@@ -1,0 +1,1 @@
+- [Padrões de erro em PRs de infraestrutura de testes](padroes_infra_testes.md) — tmpfs noexec Docker x Podman, CI antes da F0.1, eol=lf
