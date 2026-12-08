@@ -191,7 +191,7 @@ A decisão vale uma vez; a segunda chamada recebe 409.
 - **Stack:** página única em JavaScript puro, sem build: `static/index.html`, `static/app.js`, `static/style.css`, servidos pelo `server.py`. O Watch & run e o chat consomem o SSE de `/api/jobs/<id>/events` e renderizam os eventos pelo `type`.
 - **Páginas fora de `static/`:** a tela de login é a string `site_access.LOGIN_HTML`; a página de retorno do OAuth é montada em `server.py` (`/auth/callback`); `static/architecture.html` é **gerado** por `scripts/build-architecture.sh` (Archify) a partir de `architecture/agentsim.architecture.json` e nunca é editado à mão.
 - **O que é de quem:**
-  - `frontend-dev-senior`: `static/` (menos `architecture.html`), o conteúdo das strings HTML de página (`LOGIN_HTML` e a página do `/auth/callback`), o passo de pós-processamento do HTML gerado em `scripts/build-architecture.sh`, e os testes de tela em `tests/`.
+  - `frontend-dev-senior`: `static/` (menos `architecture.html`), o conteúdo das strings HTML de página (`LOGIN_HTML` e a página do `/auth/callback`, com o `Content-Type` desta última), o passo de pós-processamento do HTML gerado em `scripts/build-architecture.sh`, e os testes de tela em `tests/`.
   - `backend-dev-senior`: todo o resto, inclusive rotas, SSE, eventos e o contrato que a tela consome.
   - A tela consome só o contrato: os eventos da seção 4 e os endpoints dos desenhos. Ela não inventa campo.
 - **Base visual** (M3.6, ADR-028): variáveis CSS em `:root` de `static/style.css` para fonte, cores de base, raios e espaçamento (`--font-sans`, `--color-text`, `--color-primary`…, `--space-1` a `--space-5`), com os valores que a tela já usava, e as cores dos estados de segurança `--state-<estado>-fg|bg|border` para `pending`, `approved`, `rejected`, `expired`, `blocked` e `masked` (contraste de texto de pelo menos 4,5:1 e de borda de pelo menos 3:1). Tela nova usa as variáveis, nunca um hex solto, e nunca usa só a cor como sinal de estado.
@@ -243,12 +243,14 @@ Os testes existentes (estilo `unittest`) ficam como estão; testes novos podem s
 
 - **Onde:** `tests/aceitacao/test_<id>_<assunto>.py`, com o ID da tarefa em minúsculas e `_` no lugar do ponto (`test_m4_2_pausa.py`). Cada teste leva o ID do desenho no nome: `test_A4_2_1_pausa_antes_de_emitir`.
 - **Marca de pendente:** `@pytest.mark.aceitacao` e `@pytest.mark.xfail(strict=True, raises=AssertionError, reason="pendente: <ID>")`. Com `strict`, um teste que passa ainda marcado quebra a execução. Com `raises=AssertionError`, só a asserção falha conta como esperada: erro de fixture, de importação ou de configuração aparece como erro. O dev tira a marca no PR que implementa a tarefa.
+- **Guarda** (ADR-029): o teste de aceitação de um comportamento que já vale no `main` e que a tarefa não pode quebrar (ex.: o A3.5-5, `LICENSE` igual ao do upstream) leva só `@pytest.mark.aceitacao`, sem `xfail`: com `strict`, a marca daria XPASS e quebraria a suíte. Quem classifica é o desenho, que escreve "(guarda)" no item A; o teste diz isso na primeira linha da docstring, depois do ID (`"""A3.5-5 (guarda): ...`). Um teste pendente que já passa no PR dos testes e não está marcado como guarda no desenho volta ao arquiteto: ou o desenho está errado, ou o teste não confere o que a tarefa muda.
 - **Configuração** (`pyproject.toml`): `[tool.pytest.ini_options]` com `testpaths = ["tests"]`, `addopts = "-q --strict-markers --strict-config"`, `xfail_strict = true` e o marcador `aceitacao` registrado.
 - **Comandos:**
   - portão antes do push e no CI: `scripts/check-all.sh` (build, `ruff`, `node --check` e suíte; últimas linhas `CHECK_ALL_SHA`, `CHECK_ALL_TREE` e `CHECK_ALL_EXIT`, que vão no corpo do PR; ADR-023)
   - os comandos manuais abaixo usam a imagem `agentsim-demo-test:local`; o `check-all.sh` usa `agentsim-demo-test:deps-<resumo>` (F0.9, ADR-024), e o CI, `agentsim-demo-test:ci`
   - suíte inteira: `scripts/compose.sh -p agentsim-test -f compose.test.yaml run --rm testes`
-  - só aceitação: `scripts/compose.sh -p agentsim-test -f compose.test.yaml run --rm testes pytest -m aceitacao`
+  - só aceitação: `scripts/compose.sh -p agentsim-test -f compose.test.yaml run --rm testes python -m pytest -m aceitacao`
+  - sempre `python -m pytest`, como o `command` do `compose.test.yaml`: o `pytest` puro não põe `/src` no `sys.path` e para no `import auth` do `tests/conftest.py` (`ModuleNotFoundError`, saída 4; conferido no contêiner de testes em 2026-12-08)
   - lint: `scripts/compose.sh -p agentsim-test -f compose.test.yaml run --rm testes ruff check .`
   - o CI roda os mesmos comandos (ADR-010).
 
@@ -299,7 +301,7 @@ Os testes existentes (estilo `unittest`) ficam como estão; testes novos podem s
 1. Commit `test:` com os testes `D` do desenho e os esqueletos do contrato, que levantam `NotImplementedError`; os testes falham pelo motivo certo.
 2. Commits `feat:` e `fix:` até tudo passar.
 3. Commit `refactor:`, se houver.
-- Os testes de aceitação do QA entram antes, num PR próprio, marcados como pendentes (seção 7.4); o dev tira a marca no PR da tarefa.
+- Os testes de aceitação do QA entram antes, num PR próprio, marcados como pendentes (seção 7.4), menos as guardas, que entram sem marca; o dev tira a marca no PR da tarefa.
 - O que não cabe no TDD clássico (workflow do CI, compose, scripts) é testado como o desenho mandar: em geral, uma simulação dos cenários de falha (ex.: um teste quebrado de propósito deixa o job vermelho).
 - O gancho de pre-commit roda só o lint, então o commit `test:` vermelho passa; o pre-push e o CI rodam a suíte.
 
