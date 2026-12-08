@@ -124,4 +124,5 @@ class OrchestrationTests(unittest.TestCase):
         self.assertFalse(events[0][1]['enabled'])
         for invalid in (None, 'false', 0):
             state['teams'][0]['skillsEnabled'] = invalid
-            with self.assertRaises(ValueError): server.validate(state)
+            with self.assertRaises(ValueError):
+                server.validate(state)
