@@ -86,6 +86,16 @@ PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -v
 node --check static/app.js
 ```
 
+### Testes
+
+A suíte e o lint rodam num contêiner isolado (`compose.test.yaml`): sem rede, com o código montado só para leitura e apenas credenciais falsas (o `.env` nunca entra). O `scripts/compose.sh` usa o `docker` nativo ou, no Windows, o do WSL.
+
+```sh
+scripts/compose.sh -p agentsim-test -f compose.test.yaml build testes             # reconstruir a imagem
+scripts/compose.sh -p agentsim-test -f compose.test.yaml run --rm testes          # suíte inteira
+scripts/compose.sh -p agentsim-test -f compose.test.yaml run --rm testes ruff check .  # lint
+```
+
 Tests include actual CrewAI execution with a scripted LLM, authenticated HTTP MCP server processes, complete app HTTP/SSE runs against a controlled Responses fixture, per-agent heterogeneous models, migration, profile mapping, permissions and OAuth contracts. Fixture responses/counts are **not live external AI**.
 
 The current app supports one ChatGPT registration and one API credential connection, configured in Connection setup. Each agent keeps its own model; legacy profiles retain connection metadata for compatibility. Legacy HTTP+SSE MCP, remote MCP OAuth, arbitrary tool plugins, encrypted credential vault, durable background-job recovery, cancellation and public multi-user hosting remain future work. Completed runs persist; a server restart interrupts in-flight jobs.
