@@ -312,7 +312,7 @@ Sempre merge commit (`gh pr merge --merge`), nunca squash nem rebase (ADR-018).
 **Pedidos de tarefa ao project-manager:**
 1. **Dependência no plano:** a F0.1 passa a depender da F0.2 (o CI roda o contêiner de testes, ADR-010).
 2. **Ganchos de git** (`.githooks/pre-commit` e `pre-push` pelo `scripts/compose.sh`, seção 10) — backend, depois da F0.2.
-3. **Ferramentas de qualidade do pacote `security/`** (`import-linter` com os contratos da seção 2, `pyright` estrito em `security/`, `time-machine`, `hypothesis`) — backend, depois da F0.1 e antes da M4.1 e da M5.1.
+3. **Ferramentas de qualidade do pacote `security/`** (os contratos da seção 2, que passaram de `import-linter` para um teste com `ast` na F0.6, ADR-026; `pyright` estrito em `security/`, `time-machine`, `hypothesis`) — backend, depois da F0.1 e antes da M4.1 e da M5.1.
 4. **`pytest-randomly`** — qa ou backend, depois da F0.4.
 5. **Atualização do CrewAI e do lock** (ADR-013): aprovada pelo operador em 2026-12-08; é a F0.8, pré-requisito da M4.1 e da M5.2.
 6. **Base visual** (variáveis CSS em `:root` para cores, fonte e espaçamento, com os estados de segurança) — ux, antes da M4.3 e da M5.4.
