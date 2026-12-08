@@ -268,7 +268,9 @@ def test_D3_2_11_cli_pasta_sem_gravacao(tmp_path, capsys):
 
 def test_D3_2_12_fim_de_linha():
     linhas = (RAIZ / ".gitattributes").read_text(encoding="utf-8").splitlines()
-    assert ["examples/seguradora-ipe/*.json", "text", "eol=lf"] in [linha.split() for linha in linhas]
+    assert ["examples/seguradora-ipe/*.json", "text", "eol=lf"] in [
+        linha.split() for linha in linhas
+    ]
     for nome in si.FILES:
         arquivo = VERSIONADOS / nome
         assert arquivo.is_file(), f"falta {arquivo}"
