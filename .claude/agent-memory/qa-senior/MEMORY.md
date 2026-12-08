@@ -1,0 +1,1 @@
+- [Convenções da aceitação](aceitacao_convencoes.md) — fixture servidor_aceitacao, guarda sem xfail, rodar antes da F0.2
