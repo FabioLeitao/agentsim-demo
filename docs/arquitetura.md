@@ -36,7 +36,7 @@ SQLite (.local/agentsim.db: estado, runs, executions, conversas) · arquivos pro
 | Execução | `runtime.py`, `orchestration.py`, `execution_context.py`, `execution_log.py`, `ebook_workflow.py`, `starter_crew.py` | ferramentas, segurança, dados |
 | Ferramentas e artefatos | `harness.py`, `brain.py`, `quote_pdf.py`, `magazine_pdf.py`, `editorial_html.py`, `native_images.py`, `external_mcp.py`, `mcp_documents.py`, `artifact_history.py`, `plugin_import.py`, `skill_files.py`, `skill_runtime.py` | dados |
 | Segurança (novo) | `security/` | só a biblioteca padrão, `langgraph`/`review_graph` (só em `hitl_gate.py`), `langchain*` (só em `guardrails.py`) |
-| Dados e configuração | `auth.py`, `profiles.py`, `conversation_store.py`, `pricing_demo.py` | nada das camadas de cima |
+| Dados e configuração | `auth.py`, `profiles.py`, `conversation_store.py`, `pricing_demo.py`, `synthetic_insurer.py` (M3.2, só biblioteca padrão) | nada das camadas de cima |
 
 Regras:
 - **Uma camada nunca importa a de cima.** O código herdado tem importações tardias que já cruzam camadas (por exemplo, `brain.py` importa `harness`); elas ficam como estão, mas código novo não cria importação nova para cima.
@@ -205,7 +205,7 @@ A decisão vale uma vez; a segunda chamada recebe 409.
 - **Dinheiro:** `Decimal`, arredondamento `ROUND_HALF_UP` em 2 casas, como `brain.quote`; no JSON, string com 2 casas (`"1234.50"`) e o campo `currency` (`"BRL"` no cenário da Seguradora Ipê). A tela formata `R$ 1.234,50`.
 - **Identificadores:** `str(uuid.uuid4())` para jobs, como hoje; `uuid4().hex` para gates.
 - **Configuração e segredos:** variáveis `AGENTSIM_*`; segredos só em `.local/` (arquivos do dono) ou no `.env` ignorado; nunca no repositório. Testes usam valores falsos com prefixo `test-` (ex.: `sk-test-fake`).
-- **Dados:** só sintéticos (R12), gerados com semente fixa.
+- **Dados:** só sintéticos (R12), gerados com semente fixa. Os da Seguradora Ipê saem de `synthetic_insurer.py` para `examples/seguradora-ipe/` (contrato `seguradora-ipe/1`, ADR-020) e são lidos só por `synthetic_insurer.load`.
 - **Marcas:** "WABIX", "Wabix" e "AgentSim" são protegidas pela licença e nunca removidas (ADR-008). Marcas reais de seguradoras são proibidas (R11); a lista da M3.4 nunca inclui as protegidas.
 
 ## 7. Padrões de teste

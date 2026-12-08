@@ -137,3 +137,11 @@ As decisões ADR-001 a ADR-008 vêm do projeto original (WABIX AgentSim, de Feli
 - **Contexto:** o T0.3 pede que o número de testes do `main` não caia. O CI (F0.1) só informa a contagem; uma regra no workflow ficaria fora do pre-push e da máquina do dev. Com o `-q` do `addopts`, `pytest --collect-only -q` não imprime o total.
 - **Decisão:** o piso fica em `tests/linha_de_base.json` (`testsCollected`) e é conferido por `tests/test_linha_de_base.py`, que conta os testes num subprocesso com `pytest.main` e um contador no gancho `pytest_collection_finish`, independente de como a suíte de fora foi chamada. Baixar o piso exige mudar o arquivo no PR, com o motivo. A cobertura é medida com o `coverage` (no `requirements-dev.lock`) e registrada em `docs/linha-de-base.md`, sem mínimo exigido.
 - **Consequências:** a regra vale no CI, no pre-push e na máquina, sem mudar o workflow. Cada execução da suíte coleta duas vezes (poucos segundos a mais).
+
+## ADR-020 — Dados da Seguradora Ipê: gerador determinístico e não coincidência por construção
+
+- **Data:** 2026-12-08 · **Status:** aceita · **Decidiu:** arquiteto-senior (M3.2)
+- **Contexto:** R12 pede dados sintéticos, reproduzíveis e sem dado pessoal real, num repositório público; três marcos (M3.3, M4.2, M5) consomem os mesmos dados.
+- **Decisão:** um módulo de biblioteca padrão, `synthetic_insurer.py`, com `render(seed)` (texto JSON canônico, um `random.Random(seed)` e datas a partir de uma data de referência fixa) e `load()` (o único leitor). Os arquivos da semente padrão ficam versionados em `examples/seguradora-ipe/`, e um teste confere que são iguais aos regerados. O CPF tem o 2º dígito verificador errado de propósito e o e-mail usa o TLD reservado `.example`: os dois não podem ser de ninguém. Nome e placa não têm garantia por construção; a guarda é a falta de ligação com dado real e uma lista de dados reais conhecidos no teste. Sem Faker e sem telefone ou endereço.
+- **Alternativas descartadas:** Faker (dependência nova, saída que muda entre versões); gerar em tempo de execução (cada consumidor saberia o formato e a semente); CPF válido (pode ser de uma pessoa real).
+- **Consequências:** um validador de CPF rejeita os do cenário; a detecção de CPF dos guardrails (M5) não pode exigir dígito verificador válido. Mudança incompatível do formato vira `seguradora-ipe/2`.
