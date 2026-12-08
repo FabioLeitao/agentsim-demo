@@ -13,10 +13,12 @@ O fork é uma **vitrine pública para entrevistas em Segurança de IA** (descri�
 
 **Rodada 1 (até 2026-12-08 ~20h UTC):** mesclados F0.2 (PR #33, exceção sem CI) e F0.1 (PR #38); proteção do main aplicada (testes). Criadas F0.9 #36, F0.10 #39, M3.7 #40. PRs de testes do QA abertos: #32 (M3.5, conflito no conftest), #35 (M3.2), #37 (M3.4, precisa ajuste ao desenho revisado da M3.4). PR #34 = memória do revisor. Perguntas novas P10–P17 → formulário r3 no fim da rodada. O `main` local rastreia `wabix/main`: atualizar sempre com `git rebase origin/main`, nunca `git pull`.
 
-**Rodada 1 em andamento (início 2026-12-08T17:30 UTC). Próximos passos:**
-- M3.2, PR #43 (head 97eb138): cyber → cego → revisor-senior → merge.
-- M3.4 testes, PR #37: volta ao QA (haiku) por conflito add/add na memória do qa-senior (lado do PR; tirar linhas 13 e 16; check-all de novo); depois cego novo + senior.
-- M3.5 (#9): liberar ao frontend-dev (sonnet) depois da M3.2 (não pôr dois que trocam branch juntos).
-- Depois: QA testes M3.3 (#7); F0.5+F0.9 num PR (backend); F0.8, F0.6, F0.4, F0.10, F0.11 (#42, qa), M3.6, M3.7 (#40).
-- PRs de memória #34 e #41 (revisor) esperam revisão.
-- Fim da rodada: custo (custos.py desde 2026-12-08T17:30), docs/custos.md, formulário r3 com P10–P17.
+**Fim da rodada 1 (2026-12-08, US$ 65,46).** Mesclados: F0.1, F0.2, F0.3, M3.2, M3.5 e os testes de M3.2/M3.4/M3.5. Formulário r3 (docs/perguntas-cliente-r3-2026-12-08.pdf, P10–P17) enviado ao usuário em 2026-12-08.
+**Próximos passos (rodada 2):**
+- QA: testes da M3.3 (#7). Depois dev backend (M3.3 mista) e M3.4 (#8, já com testes; depende da M3.3).
+- Backend: F0.5+F0.9 num PR (#27, #36); F0.8 (#30, risco alto → opus); F0.6 (#28); F0.10 (#39); M3.8 (#44).
+- QA: F0.11 (#42). Frontend: M3.6 (#31), M3.9 (#46). Arquiteto: desenhar M3.7 (#40), F0.10, F0.11, M3.8, M3.9, M4.x, M5.x.
+- Segurança não rodou nos SHAs 97eb138 (#43) e b693213 (#45): cano ocupado.
+- PRs de memória do revisor #34 e #41 conflitam entre si: mesclar um, atualizar o outro.
+- Decisão pendente do operador: ferramenta de teste de tela no navegador + axe-core (sugestão 8 do PR #45).
+- Regra: o revisor-cego e o ci_local também trocam o clone; em paralelo só agentes que não trocam o commit do clone.
