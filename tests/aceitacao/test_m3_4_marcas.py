@@ -25,7 +25,9 @@ LISTA = (
 DATA_URI = re.compile(r"data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+")
 
 PARCEIROS = ("Corretora Aroeira", "Corretora Jacarandá")
-TIMES = tuple(f"{p} · Motor Quote" for p in PARCEIROS)
+# Desenho revisado da M3.4 (commit 3ef49e7): o A3.4-2 não confere o sufixo "· Motor Quote"
+# do nome do time (a M3.3 o traduz); só exige que o nome comece pelo parceiro.
+TIMES = PARCEIROS
 PRIMARY = "#152653"
 SECONDARY = "#1269EB"
 
@@ -116,9 +118,11 @@ def test_A3_4_2_demo_de_precos_com_parceiros_ficticios(servidor_aceitacao):
     assert estado.status_code == 200
     assert brains.status_code == 200
 
-    times = [t.get("name") for t in estado.json().get("teams", [])]
-    for nome in TIMES:
-        assert nome in times, times
+    times = estado.json().get("teams", [])
+    for parceiro in TIMES:
+        do_parceiro = [t for t in times if t.get("quotePartner") == parceiro]
+        assert len(do_parceiro) == 1, times
+        assert str(do_parceiro[0].get("name", "")).startswith(parceiro), do_parceiro
 
     id_precos = criado.json().get("id")
     documento = next((b for b in brains.json() if b.get("id") == id_precos), None)
