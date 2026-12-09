@@ -1,2 +1,3 @@
+- [Padrões de erro em PRs de infraestrutura de testes](padroes_infra_testes.md) — tmpfs noexec, CI antes da F0.1, auth.LOCAL, vermelho sem ci_local, review PENDING
 - [PRs de testes de aceitação](pr_testes_aceitacao.md) — xfail que mascara configuração, decode forçado, visibilidade, guarda, memória do QA
 - [Processo da revisão](revisao_processo.md) — base que muda no meio da revisão, lint por objeto, xfail de CLI, encoding de subprocesso
