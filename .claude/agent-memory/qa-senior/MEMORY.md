@@ -1,0 +1,2 @@
+- [Convenções da aceitação](aceitacao_convencoes.md) — fixture servidor_aceitacao, guarda sem xfail, rodar com python -m pytest
+- [Aceitação por CLI e marcas](aceitacao_cli_e_marcas.md) — falhar pelo motivo certo no CLI; lista de marcas só no test_m3_4_marcas.py

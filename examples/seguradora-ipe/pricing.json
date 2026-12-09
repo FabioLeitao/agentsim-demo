@@ -1,0 +1,57 @@
+{
+  "currency": "BRL",
+  "partners": [
+    {
+      "discountPercent": "0",
+      "name": "Corretora Aroeira"
+    },
+    {
+      "discountPercent": "10",
+      "name": "Corretora Jacarandá"
+    }
+  ],
+  "schema": "seguradora-ipe/1",
+  "seed": 20261208,
+  "vehicles": [
+    {
+      "basePremium": "2890.00",
+      "make": "Fiat",
+      "model": "Argo"
+    },
+    {
+      "basePremium": "3150.00",
+      "make": "Chevrolet",
+      "model": "Onix"
+    },
+    {
+      "basePremium": "3240.00",
+      "make": "Volkswagen",
+      "model": "Polo"
+    },
+    {
+      "basePremium": "3010.00",
+      "make": "Hyundai",
+      "model": "HB20"
+    },
+    {
+      "basePremium": "2480.00",
+      "make": "Renault",
+      "model": "Kwid"
+    },
+    {
+      "basePremium": "4620.00",
+      "make": "Toyota",
+      "model": "Corolla"
+    },
+    {
+      "basePremium": "4380.00",
+      "make": "Jeep",
+      "model": "Renegade"
+    },
+    {
+      "basePremium": "4890.00",
+      "make": "Honda",
+      "model": "HR-V"
+    }
+  ]
+}

@@ -25,3 +25,10 @@ services-before.txt
 deployed-revision.txt
 *.log
 *.tar.gz
+
+# Ambiente de testes (F0.2): fora da imagem app. O requirements-dev.lock fica,
+# porque o estágio test o copia.
+compose.test.yaml
+requirements-dev.txt
+scripts/compose.sh
+scripts/check-all.sh

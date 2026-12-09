@@ -16,6 +16,7 @@ mkdir -p work/architecture-build
 review=$(mktemp -d work/architecture-build/review-XXXXXX)
 node "$package/bin/archify.mjs" finalize architecture architecture/agentsim.architecture.json work/architecture-build/architecture.html --repo-root . --quality showcase --json --out-dir "$review"
 cp work/architecture-build/architecture.html static/architecture.html
+python3 scripts/add-footer.py static/architecture.html
 ARCHIFY_REVIEW_DIR="$review" python3 - <<'PY'
 import hashlib,json,os
 from pathlib import Path
@@ -30,6 +31,7 @@ proof={
  'sourceSha256':hashlib.sha256(Path('architecture/agentsim.architecture.json').read_bytes()).hexdigest(),
  'output':'static/architecture.html',
  'outputSha256':hashlib.sha256(Path('static/architecture.html').read_bytes()).hexdigest(),
+ 'postProcess':'scripts/add-footer.py',
  'gates':summary['gates'],
  'visualReview':'Not part of the build; inspect the embedded viewer after UI changes.'
 }

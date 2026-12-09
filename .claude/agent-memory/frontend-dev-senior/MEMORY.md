@@ -1,0 +1,1 @@
+- [Padrões de tela do projeto](project_telas.md) — rodapé da licença em 4 páginas, mapa gerado, sem Playwright/axe, base visual pendente

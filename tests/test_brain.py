@@ -28,7 +28,10 @@ class BrainTests(unittest.TestCase):
             "quoteRequest": {"brainId": "motor", "vehicle": "Audi A3 Sportback", "partner": "ING"},
         }
         events = []
-        emit = lambda kind, data: events.append((kind, data))
+
+        def emit(kind, data):
+            events.append((kind, data))
+
         actor = {"id": "a", "name": "Analyst", "tools": ["calculator"]}
         self.assertEqual(brain.tools(actor, config, emit), [])
         actor["brains"] = ["motor"]

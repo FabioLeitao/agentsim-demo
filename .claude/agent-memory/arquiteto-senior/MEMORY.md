@@ -1,1 +1,2 @@
-- [Pontos frágeis](pontos-frageis.md) — crewai×hitl (mcp), gate por diff sintético, msgpack LangGraph, teste grava em .local, espera × max_execution_time
+- [Pontos frágeis](pontos-frageis.md) — crewai×hitl, msgpack, Docker×Podman, litellm, docs sem marcas, CPF DV, import-linter/pyright, M3.3×M3.4, WSL
+- [Desenhos corrigidos](desenhos-corrigidos.md) — F0.1 (-qq), base 7.3/7.4, M3.4 (2x), F0.2, M3.5 (charset), M3.2 (eol): rodar antes de gravar

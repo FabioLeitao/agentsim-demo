@@ -1,0 +1,366 @@
+{
+  "items": [
+    {
+      "birthDate": "2003-10-03",
+      "city": "Curitiba",
+      "cpf": "519.739.889-26",
+      "email": "beatriz.nogueira.0001@seguradora-ipe.example",
+      "id": "CLI-0001",
+      "name": "Beatriz Souza Nogueira",
+      "state": "PR"
+    },
+    {
+      "birthDate": "1974-06-07",
+      "city": "Campinas",
+      "cpf": "083.725.117-65",
+      "email": "vanessa.cardoso.0002@seguradora-ipe.example",
+      "id": "CLI-0002",
+      "name": "Vanessa Mariana Nogueira Cardoso",
+      "state": "SP"
+    },
+    {
+      "birthDate": "1968-01-11",
+      "city": "Niterói",
+      "cpf": "532.312.064-90",
+      "email": "daniel.ferreira.0003@seguradora-ipe.example",
+      "id": "CLI-0003",
+      "name": "Daniel Almeida Ferreira",
+      "state": "RJ"
+    },
+    {
+      "birthDate": "1964-03-13",
+      "city": "Petrópolis",
+      "cpf": "726.409.054-07",
+      "email": "juliana.melo.0004@seguradora-ipe.example",
+      "id": "CLI-0004",
+      "name": "Juliana Paulo Moura Melo",
+      "state": "RJ"
+    },
+    {
+      "birthDate": "1982-09-21",
+      "city": "Goiânia",
+      "cpf": "693.297.552-17",
+      "email": "paulo.dias.0005@seguradora-ipe.example",
+      "id": "CLI-0005",
+      "name": "Paulo Martins Dias",
+      "state": "GO"
+    },
+    {
+      "birthDate": "1957-02-10",
+      "city": "Recife",
+      "cpf": "089.222.310-34",
+      "email": "renata.melo.0006@seguradora-ipe.example",
+      "id": "CLI-0006",
+      "name": "Renata Vanessa Teixeira Melo",
+      "state": "PE"
+    },
+    {
+      "birthDate": "1962-05-16",
+      "city": "Campinas",
+      "cpf": "318.451.621-03",
+      "email": "beatriz.almeida.0007@seguradora-ipe.example",
+      "id": "CLI-0007",
+      "name": "Beatriz Renata Nogueira Almeida",
+      "state": "SP"
+    },
+    {
+      "birthDate": "1987-07-29",
+      "city": "Goiânia",
+      "cpf": "235.918.240-47",
+      "email": "mariana.rocha.0008@seguradora-ipe.example",
+      "id": "CLI-0008",
+      "name": "Mariana Sofia Almeida Rocha",
+      "state": "GO"
+    },
+    {
+      "birthDate": "1949-07-04",
+      "city": "Juiz de Fora",
+      "cpf": "139.218.841-53",
+      "email": "gabriel.santos.0009@seguradora-ipe.example",
+      "id": "CLI-0009",
+      "name": "Gabriel Sofia Ferreira Santos",
+      "state": "MG"
+    },
+    {
+      "birthDate": "2005-09-22",
+      "city": "Porto Alegre",
+      "cpf": "325.790.249-22",
+      "email": "lucas.costa.0010@seguradora-ipe.example",
+      "id": "CLI-0010",
+      "name": "Lucas Nogueira Costa",
+      "state": "RS"
+    },
+    {
+      "birthDate": "1958-10-31",
+      "city": "Goiânia",
+      "cpf": "577.798.003-19",
+      "email": "thiago.ferreira.0011@seguradora-ipe.example",
+      "id": "CLI-0011",
+      "name": "Thiago Paulo Gomes Ferreira",
+      "state": "GO"
+    },
+    {
+      "birthDate": "1985-01-20",
+      "city": "Recife",
+      "cpf": "480.874.673-54",
+      "email": "vanessa.ferreira.0012@seguradora-ipe.example",
+      "id": "CLI-0012",
+      "name": "Vanessa Moura Ferreira",
+      "state": "PE"
+    },
+    {
+      "birthDate": "1991-01-10",
+      "city": "Belo Horizonte",
+      "cpf": "121.952.232-52",
+      "email": "gabriel.ferreira.0013@seguradora-ipe.example",
+      "id": "CLI-0013",
+      "name": "Gabriel Daniel Melo Ferreira",
+      "state": "MG"
+    },
+    {
+      "birthDate": "1952-06-06",
+      "city": "Porto Alegre",
+      "cpf": "096.248.244-70",
+      "email": "lucas.nogueira.0014@seguradora-ipe.example",
+      "id": "CLI-0014",
+      "name": "Lucas Pereira Nogueira",
+      "state": "RS"
+    },
+    {
+      "birthDate": "1964-11-01",
+      "city": "Florianópolis",
+      "cpf": "086.709.809-09",
+      "email": "carlos.souza.0015@seguradora-ipe.example",
+      "id": "CLI-0015",
+      "name": "Carlos Dias Souza",
+      "state": "SC"
+    },
+    {
+      "birthDate": "1967-01-31",
+      "city": "São Paulo",
+      "cpf": "566.144.669-18",
+      "email": "beatriz.ferreira.0016@seguradora-ipe.example",
+      "id": "CLI-0016",
+      "name": "Beatriz Vanessa Melo Ferreira",
+      "state": "SP"
+    },
+    {
+      "birthDate": "1964-03-20",
+      "city": "Campinas",
+      "cpf": "030.065.780-32",
+      "email": "vitor.barbosa.0017@seguradora-ipe.example",
+      "id": "CLI-0017",
+      "name": "Vitor Rocha Barbosa",
+      "state": "SP"
+    },
+    {
+      "birthDate": "1972-06-27",
+      "city": "Porto Alegre",
+      "cpf": "221.183.337-31",
+      "email": "ana.santos.0018@seguradora-ipe.example",
+      "id": "CLI-0018",
+      "name": "Ana Ferreira Santos",
+      "state": "RS"
+    },
+    {
+      "birthDate": "2000-05-04",
+      "city": "Fortaleza",
+      "cpf": "561.542.083-92",
+      "email": "bruno.pereira.0019@seguradora-ipe.example",
+      "id": "CLI-0019",
+      "name": "Bruno Paulo Costa Pereira",
+      "state": "CE"
+    },
+    {
+      "birthDate": "2001-06-16",
+      "city": "Rio de Janeiro",
+      "cpf": "758.997.880-98",
+      "email": "camila.silva.0020@seguradora-ipe.example",
+      "id": "CLI-0020",
+      "name": "Camila Almeida Silva",
+      "state": "RJ"
+    },
+    {
+      "birthDate": "1962-07-12",
+      "city": "Niterói",
+      "cpf": "925.830.942-12",
+      "email": "helena.cardoso.0021@seguradora-ipe.example",
+      "id": "CLI-0021",
+      "name": "Helena Vitor Silva Cardoso",
+      "state": "RJ"
+    },
+    {
+      "birthDate": "1994-06-18",
+      "city": "Porto Alegre",
+      "cpf": "397.508.788-93",
+      "email": "bruno.dias.0022@seguradora-ipe.example",
+      "id": "CLI-0022",
+      "name": "Bruno Pereira Dias",
+      "state": "RS"
+    },
+    {
+      "birthDate": "1951-01-17",
+      "city": "São Paulo",
+      "cpf": "867.818.301-21",
+      "email": "igor.costa.0023@seguradora-ipe.example",
+      "id": "CLI-0023",
+      "name": "Igor Oliveira Costa",
+      "state": "SP"
+    },
+    {
+      "birthDate": "1969-05-14",
+      "city": "Brasília",
+      "cpf": "218.399.127-59",
+      "email": "paulo.oliveira.0024@seguradora-ipe.example",
+      "id": "CLI-0024",
+      "name": "Paulo Bruno Rocha Oliveira",
+      "state": "DF"
+    },
+    {
+      "birthDate": "2001-08-04",
+      "city": "Porto Alegre",
+      "cpf": "611.711.002-22",
+      "email": "camila.costa.0025@seguradora-ipe.example",
+      "id": "CLI-0025",
+      "name": "Camila Ana Almeida Costa",
+      "state": "RS"
+    },
+    {
+      "birthDate": "1949-08-25",
+      "city": "Goiânia",
+      "cpf": "418.742.988-32",
+      "email": "juliana.vieira.0026@seguradora-ipe.example",
+      "id": "CLI-0026",
+      "name": "Juliana Barbosa Vieira",
+      "state": "GO"
+    },
+    {
+      "birthDate": "2004-06-15",
+      "city": "Curitiba",
+      "cpf": "904.564.539-47",
+      "email": "sofia.melo.0027@seguradora-ipe.example",
+      "id": "CLI-0027",
+      "name": "Sofia Martins Melo",
+      "state": "PR"
+    },
+    {
+      "birthDate": "2004-01-05",
+      "city": "Petrópolis",
+      "cpf": "351.697.060-07",
+      "email": "ana.santos.0028@seguradora-ipe.example",
+      "id": "CLI-0028",
+      "name": "Ana Costa Santos",
+      "state": "RJ"
+    },
+    {
+      "birthDate": "1954-11-25",
+      "city": "Salvador",
+      "cpf": "467.089.794-21",
+      "email": "gabriel.dias.0029@seguradora-ipe.example",
+      "id": "CLI-0029",
+      "name": "Gabriel Oliveira Dias",
+      "state": "BA"
+    },
+    {
+      "birthDate": "1971-03-13",
+      "city": "Salvador",
+      "cpf": "590.026.514-58",
+      "email": "igor.lima.0030@seguradora-ipe.example",
+      "id": "CLI-0030",
+      "name": "Igor Oliveira Lima",
+      "state": "BA"
+    },
+    {
+      "birthDate": "1987-09-11",
+      "city": "Fortaleza",
+      "cpf": "509.908.738-80",
+      "email": "rafael.lima.0031@seguradora-ipe.example",
+      "id": "CLI-0031",
+      "name": "Rafael Sofia Pereira Lima",
+      "state": "CE"
+    },
+    {
+      "birthDate": "2000-06-25",
+      "city": "Belo Horizonte",
+      "cpf": "011.581.416-71",
+      "email": "beatriz.moura.0032@seguradora-ipe.example",
+      "id": "CLI-0032",
+      "name": "Beatriz Gabriel Dias Moura",
+      "state": "MG"
+    },
+    {
+      "birthDate": "1965-09-18",
+      "city": "Curitiba",
+      "cpf": "710.637.176-99",
+      "email": "igor.nogueira.0033@seguradora-ipe.example",
+      "id": "CLI-0033",
+      "name": "Igor Melo Nogueira",
+      "state": "PR"
+    },
+    {
+      "birthDate": "1971-11-28",
+      "city": "Recife",
+      "cpf": "672.210.008-17",
+      "email": "gabriel.cardoso.0034@seguradora-ipe.example",
+      "id": "CLI-0034",
+      "name": "Gabriel Ana Nogueira Cardoso",
+      "state": "PE"
+    },
+    {
+      "birthDate": "1972-08-29",
+      "city": "Fortaleza",
+      "cpf": "480.434.680-53",
+      "email": "vanessa.teixeira.0035@seguradora-ipe.example",
+      "id": "CLI-0035",
+      "name": "Vanessa Ana Gomes Teixeira",
+      "state": "CE"
+    },
+    {
+      "birthDate": "1985-03-15",
+      "city": "Fortaleza",
+      "cpf": "705.657.550-14",
+      "email": "renata.rocha.0036@seguradora-ipe.example",
+      "id": "CLI-0036",
+      "name": "Renata Silva Rocha",
+      "state": "CE"
+    },
+    {
+      "birthDate": "1952-05-12",
+      "city": "São Paulo",
+      "cpf": "030.201.408-04",
+      "email": "bruno.pereira.0037@seguradora-ipe.example",
+      "id": "CLI-0037",
+      "name": "Bruno Beatriz Dias Pereira",
+      "state": "SP"
+    },
+    {
+      "birthDate": "1958-03-04",
+      "city": "Niterói",
+      "cpf": "733.849.953-51",
+      "email": "carlos.barbosa.0038@seguradora-ipe.example",
+      "id": "CLI-0038",
+      "name": "Carlos Helena Martins Barbosa",
+      "state": "RJ"
+    },
+    {
+      "birthDate": "1962-02-16",
+      "city": "Vitória",
+      "cpf": "650.399.472-92",
+      "email": "renata.oliveira.0039@seguradora-ipe.example",
+      "id": "CLI-0039",
+      "name": "Renata Silva Oliveira",
+      "state": "ES"
+    },
+    {
+      "birthDate": "1974-11-26",
+      "city": "Belo Horizonte",
+      "cpf": "739.531.365-86",
+      "email": "carlos.cardoso.0040@seguradora-ipe.example",
+      "id": "CLI-0040",
+      "name": "Carlos Martins Cardoso",
+      "state": "MG"
+    }
+  ],
+  "schema": "seguradora-ipe/1",
+  "seed": 20261208
+}
